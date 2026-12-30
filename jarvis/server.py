@@ -1,6 +1,7 @@
 """Web UI + JSON API:  python -m jarvis.server   then open http://127.0.0.1:8000"""
 from __future__ import annotations
 
+import asyncio
 import base64
 import sys
 import tempfile
@@ -87,7 +88,25 @@ def parts_state() -> JSONResponse:
 
 @app.post("/api/parts")
 async def parts_command(payload: dict) -> JSONResponse:
-    return JSONResponse(parts.STATE.command((payload or {}).get("command", "")))
+    command = (payload or {}).get("command", "")
+    result = parts.STATE.command(command)
+    if result.get("done") == "built":
+        # show a reference next to the schematic, but never hold the reply for it
+        try:
+            from .tools import ToolBox
+
+            box = ToolBox(get_memory())
+            # "car" alone matches trains on Commons; ask for the thing properly
+            query = {"car": "automobile car", "sports car": "sports car",
+                     "apartment building": "apartment building"}.get(
+                result.get("label", "car"), result.get("label", "car"))
+            await asyncio.wait_for(
+                asyncio.to_thread(box.image_search, query, 2), timeout=4
+            )
+            result["images"] = box.last_images
+        except Exception as exc:                      # references are a bonus
+            result["images_error"] = f"{type(exc).__name__}"
+    return JSONResponse(result)
 
 
 @app.get("/api/capabilities")

@@ -111,6 +111,11 @@ class Jarvis:
                 base_url=config.OPENROUTER_BASE_URL,
                 default_headers={"HTTP-Referer": "http://localhost", "X-Title": config.APP_NAME},
             )
+        if self.provider == "ollama":
+            from openai import OpenAI
+
+            # Ollama speaks the OpenAI API; any non-empty key is accepted locally
+            return OpenAI(api_key="ollama", base_url=config.OLLAMA_BASE_URL)
         if self.provider == "anthropic":
             from anthropic import Anthropic
 
@@ -139,7 +144,7 @@ class Jarvis:
         self.last_mood = mood
         history = trim_history(self.memory.history(session_id, limit=config.MAX_HISTORY))
         system = self.system_prompt(mood)
-        if self.provider in ("openai", "openrouter"):
+        if self.provider in ("openai", "openrouter", "ollama"):
             reply = self._chat_openai(system, history, text)
         else:
             reply = self._chat_anthropic(system, history, text)

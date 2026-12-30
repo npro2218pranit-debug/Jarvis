@@ -220,34 +220,43 @@ def test_capabilities() -> None:
 
 def test_parts() -> None:
     car = parts.Car()
+    check("a new schematic starts empty", car.state()["count"] == 0)
+
+    r = car.command("make a car")
+    check("'make a car' builds the base model", r["count"] == 17, str(r["count"]))
+    check("the build reports what it made", "Built a car" in r["message"])
+
+    r = car.command("make a sports car")
+    names = [p["name"] for p in car.state()["parts"]]
+    check("a sports car adds a spoiler and turbo", "spoiler" in names and "turbo" in names, str(names))
+
+    before = next(p for p in car.state()["parts"] if p["name"] == "engine")["w"]
+    r = car.command("add a heavy engine")
+    after = next(p for p in car.state()["parts"] if p["name"] == "engine")["w"]
+    check("'heavy engine' upgrades the engine in place", after > before and r["count"] == 19, f"{before}->{after}")
+
+    r = car.command("add big wheels")
+    wheel = next(p for p in car.state()["parts"] if p["name"] == "wheel_fl")
+    check("'big wheels' scales the wheels", wheel["w"] > 46, str(wheel["w"]))
+
+    r = car.command("paint it red")
+    body = next(p for p in car.state()["parts"] if p["name"] == "body")
+    check("'paint it red' colours the body", body["colour"].lower() == "#c0392b", body["colour"])
+
     r = car.command("remove the suspension")
-    check("remove hits the right part", r["removed"] == ["suspension"], str(r["removed"]))
-    check("remove reports back", "Removed" in r["message"])
-
-    r = car.command("take off the wheels")
-    check("'wheels' removes all four", len(r["removed"]) == 5, str(r["removed"]))
-
-    r = car.command("show the suspension")
-    check("show puts one part back", "suspension" not in r["removed"] and len(r["removed"]) == 4)
-
-    r = car.command("highlight the engine")
-    check("highlight sets the part", r["highlighted"] == "engine")
+    check("remove takes a part out",
+          all(p["name"] != "suspension" for p in car.state()["parts"]))
 
     r = car.command("rotate left")
     check("rotate changes the angle", r["rotation"]["y"] != 26, str(r["rotation"]))
 
-    r = car.command("put it back together")
-    check("reset clears everything", r["removed"] == [] and r["highlighted"] is None)
+    r = car.command("clear")
+    check("clear empties the model", r["count"] == 0)
 
-    check("unknown part is refused politely",
-          "could not find" in car.command("remove the flux capacitor")["error"])
-    check("nonsense command is refused",
-          "error" in car.command("make me a sandwich"))
-    check("'fuel tank' wins over 'tank'",
-          car.command("remove the fuel tank")["removed"] == ["fuel_tank"])
+    check("unknown part is refused politely", "error" in car.command("add a warp drive"))
+    check("nonsense command is refused", "error" in car.command("make me a sandwich"))
     check("every part has geometry",
-          all(k in parts.PARTS[0] for k in ("name", "label", "x", "y", "z", "w", "h", "d", "colour")))
-    check("state marks removed parts", any(p["removed"] for p in car.state()["parts"]))
+          all(k in parts.TEMPLATES["body"] for k in ("label", "x", "y", "z", "w", "h", "d", "colour")))
 
 
 def test_image_search_shape() -> None:

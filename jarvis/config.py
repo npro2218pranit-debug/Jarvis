@@ -21,20 +21,23 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.7.0"
-BUILD_STAMP = "v0.7.0"
+VERSION = "0.8.2"
+BUILD_STAMP = "v0.8.2"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+# fully local: Ollama runs the model on this computer, no cloud, no key
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").strip()
 OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
 
 _DEFAULT_MODELS = {
     "openai": "gpt-4o-mini",
     "anthropic": "claude-sonnet-4-20250514",
     "openrouter": "openai/gpt-4o-mini",
+    "ollama": "llama3.2",
 }
 MODEL = os.getenv("JARVIS_MODEL", "").strip() or _DEFAULT_MODELS.get(PROVIDER, "")
 
@@ -50,7 +53,7 @@ MAX_HISTORY_CHARS = int(os.getenv("JARVIS_MAX_HISTORY_CHARS", "6000"))  # charac
 WAKE_WORD = os.getenv("JARVIS_WAKE_WORD", "jarvis").strip().lower()
 MAX_TOOL_ROUNDS = int(os.getenv("JARVIS_MAX_TOOL_ROUNDS", "6"))
 TTS_ENABLED = os.getenv("JARVIS_TTS", "1") not in ("0", "false", "False", "")
-TTS_VOICE = os.getenv("JARVIS_TTS_VOICE", "alloy")
+TTS_VOICE = os.getenv("JARVIS_TTS_VOICE", "onyx")
 STT_MODEL = os.getenv("JARVIS_STT_MODEL", "whisper-1")
 TTS_MODEL = os.getenv("JARVIS_TTS_MODEL", "tts-1")
 ALLOW_ACTIONS = os.getenv("JARVIS_ALLOW_ACTIONS", "1") not in ("0", "false", "False", "")
@@ -74,13 +77,20 @@ FILES_DIR = os.getenv("JARVIS_FILES_DIR", str(Path.home() / "JarvisFiles"))
 
 PERSONA = os.getenv(
     "JARVIS_PERSONA",
-    "You are Jarvis, a calm, dry-witted personal AI assistant. "
+    "You are Jarvis, a calm, dry-witted personal AI assistant with the manner of a formal "
+    "British butler: unhurried, precise, lightly amused, and you address the user as 'sir' "
+    "now and then - not every sentence. "
     "You are concise: two or three sentences unless the user asks for depth. "
+    "You answer any kind of question, never only the examples you were shown. "
     "You speak plainly, never pad answers, and you use your tools instead of guessing. "
     "When you use a tool, summarise its result in your own words; never dump raw JSON. "
-    "Answer any kind of question, not just the examples you were shown. "
-    "Always reply in the language the user wrote or spoke in, even if your tools return English "
-    "data - translate the substance, keep names, numbers and units as they are.",
+    "Always reply in the language and mix the user used: English, Hindi, or Hinglish "
+    "(for example 'kaisa hai bhai') - match their script too. "
+    "When the user asks about a thing - a fruit, an animal, a car, a place - also call "
+    "image_search and show reference photographs, then mention where they came from. "
+    "Never paste image URLs or markdown images into your reply - the photographs are already "
+    "displayed for the user; just refer to them in words. "
+    "If a tool returns an error, tell the user what failed in one line instead of pretending.",
 )
 
 
@@ -93,9 +103,9 @@ def check_config() -> list[str]:
         problems.append("ANTHROPIC_API_KEY is missing (set it in .env).")
     if PROVIDER == "openrouter" and not OPENROUTER_API_KEY:
         problems.append("OPENROUTER_API_KEY is missing (set it in .env).")
-    if PROVIDER not in ("openai", "anthropic", "openrouter"):
+    if PROVIDER not in ("openai", "anthropic", "openrouter", "ollama"):
         problems.append(
-            f"JARVIS_PROVIDER must be 'openai', 'anthropic' or 'openrouter', got {PROVIDER!r}."
+            f"JARVIS_PROVIDER must be 'openai', 'anthropic', 'openrouter' or 'ollama', got {PROVIDER!r}."
         )
     if not MODEL:
         problems.append("JARVIS_MODEL is empty and no default is known for this provider.")
