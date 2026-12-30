@@ -1,0 +1,9 @@
+openai>=1.40
+anthropic>=0.34
+python-dotenv>=1.0
+requests>=2.31
+beautifulsoup4>=4.12
+fastapi>=0.110
+uvicorn>=0.30
+python-multipart>=0.0.9
+python-telegram-bot>=21.0

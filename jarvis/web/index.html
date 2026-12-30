@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jarvis</title>
+<style>
+  :root{
+    --bg:#080b12; --panel:#0e1420; --panel-2:#121a29; --line:#1e293b;
+    --ink:#e6edf7; --muted:#8b9bb4; --cyan:#38e8ff; --cyan-dim:#0e7490;
+    --amber:#ffb347; --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 50% -10%, #0d2f3a 0%, transparent 60%),
+      radial-gradient(700px 400px at 100% 100%, #131a2e 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+  header{
+    display:flex; align-items:center; gap:14px; padding:18px 22px;
+    border-bottom:1px solid var(--line); background:rgba(8,11,18,.75); backdrop-filter:blur(8px);
+    position:sticky; top:0; z-index:5;
+  }
+  .orb{
+    width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+    background:radial-gradient(circle at 50% 50%, #bffaff 0%, var(--cyan) 35%, var(--cyan-dim) 70%, transparent 72%);
+    box-shadow:0 0 18px rgba(56,232,255,.55); animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+  .brand{font-weight:700;letter-spacing:.32em;font-size:14px}
+  .chip{font:10px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--cyan);border:1px solid rgba(56,232,255,.35);border-radius:999px;padding:5px 10px;
+        transition:color .3s,border-color .3s}
+  .meta{margin-left:auto;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:right}
+  .meta b{color:var(--cyan);font-weight:600}
+  main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:20px 18px 8px;display:flex;flex-direction:column;gap:12px}
+  #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:8px;min-height:240px}
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;animation:in .18s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .msg.you{align-self:flex-end;background:#17324a;border:1px solid #1e4a68;border-bottom-right-radius:4px}
+  .msg.jarvis{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.err{align-self:flex-start;background:#2a1414;border:1px solid #5c2323;color:#ffc9c9;font-size:13px}
+  .who{font:11px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+  .hint{align-self:center;color:var(--muted);font-size:13px;text-align:center;padding:26px 10px}
+  .hint kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+  form{display:flex;gap:10px;padding:10px 0 4px;position:sticky;bottom:0}
+  textarea{
+    flex:1 1 auto; min-width:0; resize:none; background:var(--panel); color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; padding:12px 14px; font:inherit;
+    max-height:140px; min-height:48px;
+  }
+  textarea:focus{outline:none;border-color:var(--cyan-dim);box-shadow:0 0 0 3px rgba(56,232,255,.10)}
+  button{
+    background:var(--cyan);color:#04121a;border:none;border-radius:12px;padding:0 18px;
+    font:600 14px/1 inherit;cursor:pointer;transition:filter .15s;
+  }
+  button:hover{filter:brightness(1.1)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  #mic{background:var(--panel);border:1px solid var(--line);color:var(--cyan);width:48px;padding:0;font-size:18px}
+  #mic.rec{background:#3b1220;border-color:#7a2233;color:#ff8fa3;animation:pulse 1.1s infinite}
+  #reset{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;padding:0 14px}
+  #hands{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:500;padding:0 12px;font-size:13px}
+  #hands.on{color:var(--cyan);border-color:var(--cyan-dim);box-shadow:0 0 0 3px rgba(56,232,255,.10)}
+  footer{
+    text-align:center;color:#5b6a80;font:11px/1 ui-monospace,monospace;padding:10px 0 14px;letter-spacing:.06em;
+  }
+  .banner{
+    margin:0 auto;max-width:880px;width:100%;padding:10px 14px;border-radius:10px;font-size:13px;
+    background:#2a2412;border:1px solid #5c4a1c;color:#ffe1a8;display:none;
+  }
+  .typing{display:inline-block;color:var(--cyan)}
+  #cap{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;
+       width:30px;height:30px;padding:0;border-radius:50%;font-size:13px;margin-left:12px}
+  #cap:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+  #mem{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;
+       padding:7px 12px;border-radius:10px;font-size:12px;margin-left:12px}
+  #mem:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+  .panel{max-width:880px;width:100%;margin:14px auto 0;background:var(--panel);border:1px solid var(--line);
+         border-radius:14px;padding:16px 18px;overflow:hidden;flex:0 0 auto}
+  .panel-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .panel-head strong{letter-spacing:.18em;font-size:12px;color:var(--cyan)}
+  .dim{color:var(--muted);font:11px/1.4 ui-monospace,monospace}
+  .ghost{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+         font-weight:500;padding:6px 12px;border-radius:8px;font-size:12px}
+  .chart{display:flex;align-items:flex-end;justify-content:flex-start;gap:6px;height:74px;margin:6px 0 16px}
+  .bar{flex:0 0 44px;max-width:44px;display:flex;flex-direction:column;justify-content:flex-end;
+       height:100%;gap:4px}
+  .bar i{display:block;background:linear-gradient(180deg,var(--cyan),var(--cyan-dim));
+         border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+  .bar span{font:9px/1 ui-monospace,monospace;color:#5b6a80;text-align:center}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .cols h4{margin:0 0 8px;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .cols ul{margin:0;padding-left:16px;padding-right:6px;max-height:176px;overflow-y:auto;font-size:13px}
+  .cols li{margin-bottom:6px;color:#c9d6e8}
+  .cols .empty{color:#5b6a80;font-size:12px;font-style:italic;list-style:none;margin-left:-16px}
+  #three{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;
+         padding:7px 12px;border-radius:10px;font-size:12px;margin-left:12px}
+  #three:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+  .scene{perspective:900px;height:330px;display:grid;place-items:center;margin:4px 0 12px;
+         background:radial-gradient(420px 200px at 50% 55%, #16283a 0%, transparent 70%);
+         border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;overflow:hidden}
+  .stage{position:relative;width:0;height:0;transform-style:preserve-3d;transition:transform .25s ease}
+  .part{position:absolute;left:0;top:0;border:1px solid rgba(0,0,0,.45);opacity:.96;
+        box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;transition:opacity .2s}
+  .part.gone{opacity:.06;outline:1px dashed #ff6b6b}
+  .part.hl{outline:2px solid var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.6)}
+  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:92px;overflow-y:auto}
+  .parts button{background:var(--panel-2);border:1px solid var(--line);color:#c9d6e8;
+                font:12px/1 inherit;padding:6px 9px;border-radius:8px;font-weight:400}
+  .parts button.gone{color:#5b6a80;text-decoration:line-through;border-color:#2a3444}
+  .parts button.hl{color:var(--cyan);border-color:var(--cyan-dim)}
+  .partform{display:flex;gap:8px;margin-top:10px;position:static;padding:0}
+  .partform input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+                  border-radius:10px;padding:10px 12px;font:13px/1 inherit;min-width:0}
+  .partform button{background:var(--cyan);color:#04121a;border:none;border-radius:10px;
+                   padding:0 16px;font:600 13px/1 inherit}
+  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .shots figure{margin:0;max-width:210px}
+  .shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+  .shots figcaption{font:10px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:4px}
+  @media (max-width:560px){
+    .scene{height:250px}
+    .shots figure{max-width:150px}.cols{grid-template-columns:1fr}}
+  #three{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;
+         padding:7px 12px;border-radius:10px;font-size:12px;margin-left:12px}
+  #three:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+  .scene{perspective:900px;height:330px;display:grid;place-items:center;margin:4px 0 12px;
+         background:radial-gradient(420px 200px at 50% 55%, #16283a 0%, transparent 70%);
+         border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;overflow:hidden}
+  .stage{position:relative;width:0;height:0;transform-style:preserve-3d;transition:transform .25s ease}
+  .part{position:absolute;left:0;top:0;border:1px solid rgba(0,0,0,.45);opacity:.96;
+        box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;transition:opacity .2s}
+  .part.gone{opacity:.06;outline:1px dashed #ff6b6b}
+  .part.hl{outline:2px solid var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.6)}
+  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:92px;overflow-y:auto}
+  .parts button{background:var(--panel-2);border:1px solid var(--line);color:#c9d6e8;
+                font:12px/1 inherit;padding:6px 9px;border-radius:8px;font-weight:400}
+  .parts button.gone{color:#5b6a80;text-decoration:line-through;border-color:#2a3444}
+  .parts button.hl{color:var(--cyan);border-color:var(--cyan-dim)}
+  .partform{display:flex;gap:8px;margin-top:10px;position:static;padding:0}
+  .partform input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+                  border-radius:10px;padding:10px 12px;font:13px/1 inherit;min-width:0}
+  .partform button{background:var(--cyan);color:#04121a;border:none;border-radius:10px;
+                   padding:0 16px;font:600 13px/1 inherit}
+  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .shots figure{margin:0;max-width:210px}
+  .shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+  .shots figcaption{font:10px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:4px}
+  @media (max-width:560px){
+    .scene{height:250px}
+    .shots figure{max-width:150px}
+    .msg{max-width:92%}
+    header{padding:14px 16px}
+    .meta{font-size:10px}
+    form{flex-wrap:wrap;gap:8px}
+    textarea{flex:1 1 100%;order:1}
+    #mic{order:2;flex:1 1 56px;width:auto;height:44px}
+    #hands{order:3;flex:1 1 auto;height:44px}
+    #send{order:4;flex:1 1 auto;height:44px}
+    #reset{order:5;flex:1 1 auto;height:44px}
+    .hint{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="orb"></div>
+  <div class="brand">J A R V I S</div>
+  <span class="chip" id="mood">calm</span>
+  <button id="three" type="button" title="Interactive 3D schematic">3D</button>
+  <button id="cap" type="button" title="What Jarvis can do">?</button>
+  <button id="mem" type="button" title="What Jarvis remembers about you">Memory</button>
+  <div class="meta" id="meta">connecting…</div>
+</header>
+
+<div class="banner" id="banner"></div>
+
+<section class="panel" id="panel" hidden>
+  <div class="panel-head">
+    <strong id="panelTitle">MEMORY</strong>
+    <span class="dim" id="panelStats"></span>
+    <button class="ghost" id="panelClose" type="button">Close</button>
+  </div>
+  <div class="chart" id="chart"></div>
+  <div class="cols">
+    <div><h4 id="leftTitle">Facts about you</h4><ul id="factsList"></ul></div>
+    <div><h4 id="rightTitle">Notes</h4><ul id="notesList"></ul></div>
+  </div>
+</section>
+
+<section class="panel" id="viewer" hidden>
+  <div class="panel-head">
+    <strong>SCHEMATIC</strong>
+    <span class="dim" id="viewerNote">drag to rotate · say "remove the suspension"</span>
+    <button class="ghost" id="viewerClose" type="button">Close</button>
+  </div>
+  <div class="scene" id="scene"><div class="stage" id="stage"></div></div>
+  <div class="parts" id="partList"></div>
+  <form class="partform" id="partForm">
+    <input id="partInput" placeholder='try: remove the suspension · show the engine · rotate left' />
+    <button type="submit">Apply</button>
+  </form>
+</section>
+
+<main>
+  <div id="log">
+    <div class="hint" id="hint">
+      Ask me anything, or press the mic and talk.<br />
+      Try: <kbd>weather in Pune</kbd> · <kbd>remember I like filter coffee</kbd> · <kbd>save a note: call the plumber</kbd>
+    </div>
+  </div>
+  <form id="form" autocomplete="off">
+    <textarea id="input" rows="1" placeholder="Message Jarvis…" title="Enter to send, Shift+Enter for a new line"></textarea>
+    <button id="mic" type="button" title="Talk instead of typing">◉</button>
+    <button id="hands" type="button" title="Keep listening after each answer">Hands-free</button>
+    <button id="send" type="submit">Send</button>
+    <button id="reset" type="button" title="Clear this conversation">Reset</button>
+  </form>
+</main>
+
+<footer>JARVIS <span id="stamp">v0.7.0</span> · built 2026-12-24 14:45 IST</footer>
+
+<script>
+(function () {
+  const log = document.getElementById('log');
+  const hint = document.getElementById('hint');
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+  const micBtn = document.getElementById('mic');
+  const handsBtn = document.getElementById('hands');
+  const resetBtn = document.getElementById('reset');
+  const meta = document.getElementById('meta');
+  const banner = document.getElementById('banner');
+  // the conversation lives on the server; this key lets the page find it again
+  const STORE_KEY = 'jarvis.session';
+  let sessionId = null;
+  try { sessionId = localStorage.getItem(STORE_KEY); } catch (e) { sessionId = null; }
+  if (!sessionId) {
+    sessionId = 'web-' + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem(STORE_KEY, sessionId); } catch (e) { /* private mode */ }
+  }
+
+  let recorder = null, chunks = [], busy = false, currentAudio = null;
+  let handsFree = false;
+
+  // hands-free: after each answer, start listening again
+  function maybeAutoListen() {
+    if (!handsFree) return;
+    setTimeout(function () {
+      if (!busy && !(recorder && recorder.state === 'recording')) startRecording();
+    }, 400);
+  }
+
+  function add(role, text) {
+    if (hint && hint.parentNode) hint.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    const who = document.createElement('div');
+    who.className = 'who';
+    who.textContent = role === 'you' ? 'you' : role === 'err' ? 'error' : 'jarvis';
+    const body = document.createElement('div');
+    body.textContent = text;
+    wrap.appendChild(who); wrap.appendChild(body);
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+    return body;
+  }
+
+  function setBusy(state) {
+    busy = state;
+    sendBtn.disabled = state;
+    input.disabled = state;
+  }
+
+  function showBanner(text) {
+    banner.textContent = text;
+    banner.style.display = text ? 'block' : 'none';
+  }
+
+  const MOOD_COLOURS = {
+    cyan: '#38e8ff', green: '#4ade80', amber: '#ffb347', red: '#ff6b6b', violet: '#a78bfa'
+  };
+
+  function setMood(mood) {
+    if (!mood) return;
+    const colour = MOOD_COLOURS[mood.colour] || MOOD_COLOURS.cyan;
+    const chip = document.getElementById('mood');
+    chip.textContent = mood.expression || 'calm';
+    chip.style.color = colour;
+    chip.style.borderColor = colour + '88';
+    const orb = document.querySelector('.orb');
+    if (orb) {
+      orb.style.boxShadow = '0 0 18px ' + colour + '99';
+      orb.style.background = 'radial-gradient(circle at 50% 50%, #ffffff 0%, ' +
+        colour + ' 35%, ' + colour + '66 70%, transparent 72%)';
+    }
+    if (mood.urgent) chip.style.fontWeight = '700';
+  }
+
+  const OPENED_AS_FILE = location.protocol === 'file:';
+  const SERVER_URL = 'http://127.0.0.1:8000';
+
+  const viewer = document.getElementById('viewer');
+  const stage = document.getElementById('stage');
+  let carState = null;
+  let dragging = false, lastX = 0, lastY = 0;
+
+  function renderCar(state) {
+    carState = state;
+    const rot = state.rotation || { x: -18, y: 26 };
+    stage.style.transform = 'rotateX(' + rot.x + 'deg) rotateY(' + rot.y + 'deg)';
+    stage.innerHTML = '';
+    (state.parts || []).forEach(function (p) {
+      const el = document.createElement('div');
+      el.className = 'part' + (p.removed ? ' gone' : '') + (p.highlighted ? ' hl' : '');
+      el.style.width = p.w + 'px';
+      el.style.height = p.h + 'px';
+      el.style.background = p.colour;
+      el.style.borderRadius = p.name.indexOf('wheel') === 0 ? '50%' : '4px';
+      el.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,' + p.z + 'px) translate(-50%,-50%)';
+      el.title = p.label;
+      stage.appendChild(el);
+    });
+    const list = document.getElementById('partList');
+    list.innerHTML = '';
+    (state.parts || []).forEach(function (p) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = p.label;
+      b.className = (p.removed ? 'gone ' : '') + (p.highlighted ? 'hl' : '');
+      b.addEventListener('click', function () { sendPartCommand('highlight the ' + p.label.toLowerCase()); });
+      list.appendChild(b);
+    });
+  }
+
+  async function loadCar() {
+    try {
+      const r = await fetch('/api/parts');
+      renderCar(await r.json());
+    } catch (e) { /* viewer stays empty */ }
+  }
+
+  async function sendPartCommand(text) {
+    viewer.hidden = false;
+    try {
+      const r = await fetch('/api/parts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: text })
+      });
+      const state = await r.json();
+      renderCar(state);
+      add('you', text);
+      add('jarvis', state.message || state.error || 'done');
+    } catch (e) {
+      add('err', 'Viewer offline: ' + e.message);
+    }
+  }
+
+  function renderImages(images) {
+    if (!images || !images.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'shots';
+    images.forEach(function (img) {
+      const fig = document.createElement('figure');
+      const a = document.createElement('a');
+      a.href = img.page || img.url;
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+      const el = document.createElement('img');
+      el.src = img.url;
+      el.alt = img.title || 'reference image';
+      el.loading = 'lazy';
+      a.appendChild(el);
+      fig.appendChild(a);
+      const cap = document.createElement('figcaption');
+      cap.textContent = (img.credit || '') + (img.license ? ' · ' + img.license : '');
+      fig.appendChild(cap);
+      wrap.appendChild(fig);
+    });
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  const panel = document.getElementById('panel');
+  const memBtn = document.getElementById('mem');
+
+  function fillList(el, items, render, emptyText) {
+    el.innerHTML = '';
+    if (!items || !items.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = emptyText;
+      el.appendChild(li);
+      return;
+    }
+    items.forEach(function (item) {
+      const li = document.createElement('li');
+      li.textContent = render(item);
+      el.appendChild(li);
+    });
+  }
+
+  function drawChart(activity) {
+    const chart = document.getElementById('chart');
+    chart.innerHTML = '';
+    if (!activity || !activity.length) {
+      const d = document.createElement('div');
+      d.className = 'dim';
+      d.textContent = 'No conversations recorded yet.';
+      chart.appendChild(d);
+      return;
+    }
+    const max = Math.max.apply(null, activity.map(function (a) { return a.count; })) || 1;
+    activity.forEach(function (a) {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.title = a.day + ': ' + a.count + ' messages';
+      const fill = document.createElement('i');
+      fill.style.height = Math.max(3, Math.round((a.count / max) * 100)) + '%';
+      const label = document.createElement('span');
+      label.textContent = a.day.slice(8);
+      bar.appendChild(fill);
+      bar.appendChild(label);
+      chart.appendChild(bar);
+    });
+  }
+
+  async function openCapabilities() {
+    panel.hidden = false;
+    document.getElementById('panelTitle').textContent = 'CAPABILITIES';
+    document.getElementById('leftTitle').textContent = 'What I can do';
+    document.getElementById('rightTitle').textContent = 'Connectors and ways to talk to me';
+    document.getElementById('chart').style.display = 'none';
+    try {
+      const cap = await fetch('/api/capabilities').then(function (r) { return r.json(); });
+      if (cap.error) {
+        document.getElementById('panelStats').textContent = 'error: ' + cap.error;
+        return;
+      }
+      document.getElementById('panelStats').textContent =
+        'power actions ' + (cap.power_actions_enabled ? 'ON' : 'off');
+      const groups = cap.groups || {};
+      fillList(document.getElementById('factsList'),
+        Object.keys(groups).map(function (k) { return { k: k, n: groups[k].length }; }),
+        function (g) { return g.k + ' (' + g.n + ')'; },
+        'nothing available');
+      const rows = (cap.connectors || []).map(function (c) {
+        return { text: c.name + ' - ' + (c.available ? 'ready' : 'not connected') + ' (' + c.detail + ')' };
+      }).concat((cap.ways_to_talk_to_me || []).map(function (w) { return { text: w }; }));
+      fillList(document.getElementById('notesList'), rows,
+        function (r) { return r.text; }, 'nothing to report');
+    } catch (e) {
+      document.getElementById('panelStats').textContent = 'cannot reach the server';
+    }
+  }
+
+  async function openMemory() {
+    panel.hidden = false;
+    document.getElementById('panelTitle').textContent = 'MEMORY';
+    document.getElementById('chart').style.display = 'flex';
+    document.getElementById('leftTitle').textContent = 'Facts about you';
+    document.getElementById('rightTitle').textContent = 'Notes';
+    try {
+      const [mem, st] = await Promise.all([
+        fetch('/api/memory').then(function (r) { return r.json(); }),
+        fetch('/api/stats').then(function (r) { return r.json(); })
+      ]);
+      if (mem.error || st.error) {
+        document.getElementById('panelStats').textContent =
+          'error: ' + (mem.error || st.error);
+        return;
+      }
+      const c = st.counts || {};
+      document.getElementById('panelStats').textContent =
+        (c.facts || 0) + ' facts · ' + (c.notes || 0) + ' notes · ' +
+        (c.messages || 0) + ' messages · ' + (st.db_size_kb || 0) + ' KB';
+      drawChart(st.activity);
+      fillList(document.getElementById('factsList'), mem.facts,
+        function (f) { return f.topic + ': ' + f.detail; },
+        'Nothing stored yet. Say "remember I like filter coffee".');
+      fillList(document.getElementById('notesList'), mem.notes,
+        function (n) { return '#' + n.id + ' ' + n.title; },
+        'No notes yet. Say "save a note: call the plumber".');
+    } catch (e) {
+      document.getElementById('panelStats').textContent = 'cannot reach the server';
+    }
+  }
+
+  document.getElementById('three').addEventListener('click', function () {
+    if (viewer.hidden) { viewer.hidden = false; loadCar(); }
+    else viewer.hidden = true;
+  });
+  document.getElementById('viewerClose').addEventListener('click', function () {
+    viewer.hidden = true;
+  });
+  document.getElementById('partForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const box = document.getElementById('partInput');
+    const text = box.value.trim();
+    if (!text) return;
+    box.value = '';
+    sendPartCommand(text);
+  });
+
+  document.getElementById('scene').addEventListener('pointerdown', function (ev) {
+    dragging = true; lastX = ev.clientX; lastY = ev.clientY;
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+  });
+  document.getElementById('scene').addEventListener('pointermove', function (ev) {
+    if (!dragging || !carState) return;
+    const rot = carState.rotation || { x: -18, y: 26 };
+    rot.y += (ev.clientX - lastX) * 0.4;
+    rot.x -= (ev.clientY - lastY) * 0.4;
+    lastX = ev.clientX; lastY = ev.clientY;
+    carState.rotation = rot;
+    stage.style.transform = 'rotateX(' + rot.x + 'deg) rotateY(' + rot.y + 'deg)';
+  });
+  document.getElementById('scene').addEventListener('pointerup', function () { dragging = false; });
+  document.getElementById('scene').addEventListener('pointercancel', function () { dragging = false; });
+
+  document.getElementById('cap').addEventListener('click', function () {
+    if (!panel.hidden && document.getElementById('leftTitle').textContent === 'What I can do') {
+      panel.hidden = true;
+    } else {
+      openCapabilities();
+    }
+  });
+
+  memBtn.addEventListener('click', function () {
+    if (panel.hidden) openMemory();
+    else panel.hidden = true;
+  });
+  document.getElementById('panelClose').addEventListener('click', function () {
+    panel.hidden = true;
+  });
+
+  async function loadHistory() {
+    try {
+      const r = await fetch('/api/history?session_id=' + encodeURIComponent(sessionId) + '&limit=40');
+      const data = await r.json();
+      if (!data.messages || !data.messages.length) return;
+      if (hint && hint.parentNode) hint.remove();
+      data.messages.forEach(function (m) {
+        add(m.role === 'user' ? 'you' : 'jarvis', m.content);
+      });
+    } catch (e) { /* first run or offline: start empty */ }
+  }
+
+  async function loadHealth() {
+    if (OPENED_AS_FILE) {
+      meta.textContent = 'opened as a file';
+      showBanner(
+        'This page was opened straight from disk (file://), so it cannot reach the server. ' +
+        'Start it with  python -m jarvis.server  then open ' + SERVER_URL + ' in this browser. ' +
+        'Do not double-click index.html.'
+      );
+      return;
+    }
+    try {
+      const r = await fetch('/api/health');
+      const h = await r.json();
+      meta.innerHTML = 'provider <b>' + h.provider + '</b><br>model <b>' + (h.model || '—') + '</b>';
+      document.getElementById('stamp').textContent = h.version || 'v0.7.0';
+      if (!h.configured) {
+        showBanner('Not configured: ' + (h.config_error || 'add your API key to .env') +
+                   ' — chat will fail until then.');
+      }
+    } catch (e) {
+      meta.textContent = 'server offline';
+      showBanner(
+        'Cannot reach the Jarvis server at ' + location.origin + '. ' +
+        'Is `python -m jarvis.server` still running in its terminal window? ' +
+        'If it printed a different port, open that port instead.'
+      );
+    }
+  }
+
+  function playB64(b64, done) {
+    if (!b64) { if (done) done(); return; }
+    try {
+      if (currentAudio) { currentAudio.pause(); }
+      currentAudio = new Audio('data:audio/wav;base64,' + b64);
+      if (done) currentAudio.onended = done;
+      currentAudio.play().catch(function () { if (done) done(); });
+    } catch (e) { if (done) done(); }   /* audio is a bonus, text already shown */
+  }
+
+  const PART_COMMAND = /^(remove|take off|take out|hide|delete|detach|show|put back|add|restore|fit|highlight|focus|rotate|turn|spin|reset|put it back)\b/i;
+
+  async function sendText(text) {
+    if (PART_COMMAND.test(text.trim())) { sendPartCommand(text.trim()); return; }
+    add('you', text);
+    setBusy(true);
+    const bubble = add('jarvis', '…');
+    bubble.classList.add('typing');
+    if (OPENED_AS_FILE) {
+      bubble.classList.remove('typing');
+      bubble.parentNode.className = 'msg err';
+      bubble.textContent = 'No server to talk to: this page was opened as a file. ' +
+        'Run python -m jarvis.server and open ' + SERVER_URL;
+      setBusy(false);
+      return;
+    }
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, session_id: sessionId })
+      });
+      const data = await r.json();
+      bubble.classList.remove('typing');
+      if (!r.ok || data.error) {
+        bubble.parentNode.className = 'msg err';
+        bubble.textContent = data.error || ('HTTP ' + r.status);
+      } else {
+        bubble.textContent = data.reply;
+        setMood(data.mood);
+        renderImages(data.images);
+        if (data.audio) playB64(data.audio, maybeAutoListen);
+        else maybeAutoListen();
+        if (data.audio_error) console.warn('TTS failed:', data.audio_error);
+      }
+    } catch (e) {
+      bubble.classList.remove('typing');
+      bubble.parentNode.className = 'msg err';
+      bubble.textContent = 'Network error: ' + e.message +
+        ' — the server is not answering at ' + location.origin +
+        '. Check the terminal running `python -m jarvis.server`.';
+    } finally {
+      setBusy(false);
+      log.scrollTop = log.scrollHeight;
+      input.focus();
+    }
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    input.value = '';
+    input.style.height = 'auto';
+    sendText(text);
+  });
+
+  input.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  input.addEventListener('input', function () {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+
+  async function startRecording() {
+    if (recorder && recorder.state === 'recording') return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      add('err', 'This browser has no microphone recording support. Chrome, Edge or Safari will work.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = async function () {
+        micBtn.classList.remove('rec');
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        const blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
+        if (blob.size < 1200) {
+          add('err', 'That clip was too short — press the mic and speak.');
+          maybeAutoListen();
+          return;
+        }
+        setBusy(true);
+        const bubble = add('jarvis', 'transcribing…');
+        bubble.classList.add('typing');
+        try {
+          const fd = new FormData();
+          fd.append('file', blob, 'clip.webm');
+          fd.append('session_id', sessionId);
+          const r = await fetch('/api/voice', { method: 'POST', body: fd });
+          const data = await r.json();
+          bubble.classList.remove('typing');
+          if (!r.ok || data.error) {
+            bubble.parentNode.className = 'msg err';
+            bubble.textContent = data.error || ('HTTP ' + r.status);
+          } else {
+            bubble.parentNode.remove();
+            add('you', data.transcript);
+            add('jarvis', data.reply);
+            setMood(data.mood);
+            renderImages(data.images);
+            if (data.audio) playB64(data.audio, maybeAutoListen);
+            else maybeAutoListen();
+          }
+        } catch (e) {
+          bubble.classList.remove('typing');
+          bubble.parentNode.className = 'msg err';
+          bubble.textContent = 'Upload failed: ' + e.message;
+        } finally {
+          setBusy(false);
+        }
+      };
+      recorder.start();
+      micBtn.classList.add('rec');
+    } catch (e) {
+      handsFree = false;
+      handsBtn.classList.remove('on');
+      add('err', 'Microphone blocked: ' + e.message + ' (allow mic access in the browser address bar).');
+    }
+  }
+
+  function stopRecording() {
+    if (recorder && recorder.state === 'recording') recorder.stop();
+  }
+
+  micBtn.addEventListener('click', function () {
+    if (recorder && recorder.state === 'recording') stopRecording();
+    else startRecording();
+  });
+
+  handsBtn.addEventListener('click', function () {
+    handsFree = !handsFree;
+    handsBtn.classList.toggle('on', handsFree);
+    if (handsFree) {
+      add('jarvis', 'Hands-free on. I will start listening again after each answer. Press Hands-free to stop.');
+      startRecording();
+    } else {
+      stopRecording();
+      if (currentAudio) currentAudio.pause();
+    }
+  });
+
+  resetBtn.addEventListener('click', async function () {
+    try {
+      await fetch('/api/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId })
+      });
+    } catch (e) { /* nothing to clean up server-side */ }
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    sessionId = 'web-' + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem(STORE_KEY, sessionId); } catch (e) { /* ignore */ }
+    log.innerHTML = '';
+    const h = document.createElement('div');
+    h.className = 'hint';
+    h.innerHTML = 'New conversation started. Your notes and facts are still in Memory.';
+    log.appendChild(h);
+    input.focus();
+  });
+
+  loadHistory().then(function () { log.scrollTop = log.scrollHeight; });
+  loadHealth();
+  input.focus();
+})();
+</script>
+</body>
+</html>
