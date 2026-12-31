@@ -155,7 +155,12 @@ class Memory:
         added = 0
         for topic, detail in facts:
             key = topic.strip().lower()
-            if not self.recall(key, limit=1):
+            existing = self.recall(key, limit=1)
+            if not existing:
+                self.remember(key, detail)
+                added += 1
+            elif existing[0]["detail"] != detail and existing[0]["topic"] == key:
+                # built-in facts get refreshed when the app updates them
                 self.remember(key, detail)
                 added += 1
         return added
