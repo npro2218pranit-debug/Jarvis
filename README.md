@@ -326,6 +326,20 @@ The full transcript stays in the database regardless — see `GET /api/history?s
 | History trimmed by characters as well as count (`JARVIS_MAX_HISTORY_CHARS`) | long sessions stop quietly inflating your token bill |
 | Voice packages split out of `requirements.txt` | one missing wheel can no longer block the whole install |
 
+## 3b. On your phone
+
+The web UI is a PWA — it installs to your home screen like an app, with all the same
+features (chat, voice, memory, photos, AI images, any language).
+
+1. On the PC, set `JARVIS_HOST=0.0.0.0` in `.env` (or edit it) and restart Jarvis
+2. The black window now prints `on your phone (same Wi-Fi): http://192.168.x.x:8000`
+3. On the phone, open that address in Chrome
+4. Menu (⋮) → **Add to Home screen** → it appears with the Jarvis icon, full screen, no browser bar
+
+Notes: the phone and the PC must be on the same Wi-Fi; the PC has to be on (the phone is a
+remote screen, not the server). Voice works in Chrome on Android; iPhone Safari has no
+speech recognition, so typing works there.
+
 ## 4. Data sources — what data it actually uses
 
 There is **no training dataset** here and nothing is fine-tuned. Jarvis is an orchestration layer:

@@ -4,6 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Jarvis</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#38e8ff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
 <style>
   :root{
     --bg:#080b12; --panel:#0e1420; --panel-2:#121a29; --line:#1e293b;
@@ -106,8 +111,12 @@
   .shots figcaption{font:10px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:4px}
   @media (max-width:560px){    .shots figure{max-width:150px}
     .msg{max-width:92%}
-    header{padding:14px 16px}
-    .meta{font-size:10px}
+    header{padding:10px 12px;gap:8px;flex-wrap:wrap}
+    .brand{font-size:11px;letter-spacing:.16em;white-space:nowrap}
+    .chip{font-size:9px;padding:4px 7px}
+    .hbtn{padding:6px 9px;font-size:11px}
+    .meta{display:none}
+    .orb{width:26px;height:26px}
     form{flex-wrap:wrap;gap:8px}
     textarea{flex:1 1 100%;order:1}
     #mic{order:2;flex:1 1 56px;width:auto;height:44px}
@@ -161,7 +170,7 @@
   </form>
 </main>
 
-<footer>JARVIS <span id="stamp">v0.10.0</span> · built 2026-12-31 01:10 IST</footer>
+<footer>JARVIS <span id="stamp">v0.11.0</span> · built 2026-12-31 16:30 IST</footer>
 
 <script>
 (function () {
@@ -419,7 +428,7 @@
       const r = await fetch('/api/health');
       const h = await r.json();
       meta.innerHTML = 'provider <b>' + h.provider + '</b><br>model <b>' + (h.model || '—') + '</b>';
-      document.getElementById('stamp').textContent = h.version || 'v0.10.0';
+      document.getElementById('stamp').textContent = h.version || 'v0.11.0';
       if (!h.configured) {
         showBanner('Not configured: ' + (h.config_error || 'add your API key to .env') +
                    ' — chat will fail until then.');
@@ -611,6 +620,10 @@
     log.appendChild(h);
     input.focus();
   });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('/sw.js').catch(function () { /* installable needs https or localhost */ });
+  }
 
   loadHistory().then(function () { log.scrollTop = log.scrollHeight; });
   loadHealth();

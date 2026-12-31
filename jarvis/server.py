@@ -57,6 +57,26 @@ def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/manifest.webmanifest")
+def manifest() -> FileResponse:
+    return FileResponse(WEB_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker() -> FileResponse:
+    return FileResponse(WEB_DIR / "sw.js", media_type="application/javascript")
+
+
+@app.get("/icon-192.png")
+def icon192() -> FileResponse:
+    return FileResponse(WEB_DIR / "icon-192.png", media_type="image/png")
+
+
+@app.get("/icon-512.png")
+def icon512() -> FileResponse:
+    return FileResponse(WEB_DIR / "icon-512.png", media_type="image/png")
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {
@@ -217,6 +237,16 @@ def main() -> int:
 
     print(f"{config.APP_NAME} {config.VERSION} server")
     print(f"  open this in your browser:  {url}")
+    if config.SERVER_HOST in ("0.0.0.0", "::"):
+        import socket
+        try:
+            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            probe.connect(("8.8.8.8", 80))
+            lan = probe.getsockname()[0]
+            probe.close()
+            print(f"  on your phone (same Wi-Fi):  http://{lan}:{config.SERVER_PORT}")
+        except OSError:
+            print("  on your phone: use this computer's Wi-Fi IP address with the same port")
     print("  (do not double-click jarvis/web/index.html - the page needs this server)")
     print("  Ctrl+C here to stop it.\n")
     if config.OPEN_BROWSER:
