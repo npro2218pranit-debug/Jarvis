@@ -340,6 +340,12 @@ Notes: the phone and the PC must be on the same Wi-Fi; the PC has to be on (the 
 remote screen, not the server). Voice works in Chrome on Android; iPhone Safari has no
 speech recognition, so typing works there.
 
+### Built-in facts
+
+`SEED_FACTS` in `jarvis/config.py` holds facts Jarvis is born knowing — itz_senkai47, Techno
+Gamerz (with its gold TG logo), MrBeast. They are written into memory on first run and refresh
+themselves when the text changes, so they show up in the Memory panel like any other fact.
+
 ## 4. Data sources — what data it actually uses
 
 There is **no training dataset** here and nothing is fine-tuned. Jarvis is an orchestration layer:

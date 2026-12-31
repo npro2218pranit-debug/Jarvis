@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.12.3"
-BUILD_STAMP = "v0.12.3"
+VERSION = "0.12.4"
+BUILD_STAMP = "v0.12.4"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
@@ -86,6 +86,11 @@ SEED_FACTS = [
      "subscribers, known for gaming videos, and one of India's biggest YouTubers. "
      "Logo: a gold hexagonal shield badge with a bold black 'TG' monogram in the centre, "
      "on a black background."),
+    ("mrbeast",
+     "MrBeast (Jimmy Donaldson) - American YouTuber behind the most-subscribed channel on "
+     "YouTube: about 533 million subscribers (December 2026), 1,000+ videos and over 150 "
+     "billion views. Known for big challenge and giveaway videos, Feastables chocolate, "
+     "Beast Philanthropy and the show Beast Games."),
 ]
 
 PERSONA = os.getenv(
