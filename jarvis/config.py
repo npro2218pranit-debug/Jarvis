@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.11.0"
-BUILD_STAMP = "v0.11.0"
+VERSION = "0.12.0"
+BUILD_STAMP = "v0.12.0"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Jarvis</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#38e8ff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  :root{--bg:#080b12;--panel:#0e1420;--panel2:#121a29;--line:#1e293b;--ink:#e6edf7;--muted:#8b9bb4;
+        --cyan:#38e8ff;--cyan-dim:#0e7490;--amber:#ffb347;--danger:#ff6b6b;--green:#4ade80;--violet:#a78bfa}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;display:flex;flex-direction:column;min-height:100vh;color:var(--ink);
+       background:radial-gradient(900px 500px at 50% -10%,#0d2f3a 0%,transparent 60%),var(--bg);
+       font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);
+         background:rgba(8,11,18,.85);position:sticky;top:0;z-index:5}
+  .orb{width:26px;height:26px;border-radius:50%;flex:0 0 auto;transition:background .3s,box-shadow .3s;
+       background:radial-gradient(circle at 50% 50%,#bffaff 0%,var(--cyan) 35%,var(--cyan-dim) 70%,transparent 72%);
+       box-shadow:0 0 16px rgba(56,232,255,.55);animation:pulse 3.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+  .brand{font-weight:700;letter-spacing:.16em;font-size:11px;white-space:nowrap}
+  .chip{font:9px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);
+        border:1px solid rgba(56,232,255,.35);border-radius:999px;padding:4px 7px}
+  .hbtn{background:transparent;border:1px solid var(--line);color:var(--muted);font:600 11px/1 inherit;
+        padding:7px 9px;border-radius:9px;cursor:pointer}
+  .hbtn:hover,.hbtn.on{color:var(--cyan);border-color:var(--cyan-dim)}
+  .grow{margin-left:auto}
+  main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+  #log{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:200px}
+  .msg{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.you{align-self:flex-end;background:#17324a;border:1px solid #1e4a68}
+  .msg.jarvis{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+  .msg.err{align-self:flex-start;background:#2a1414;border:1px solid #5c2323;color:#ffc9c9;font-size:13px}
+  .who{font:9px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+  .hint{align-self:center;color:var(--muted);font-size:12px;text-align:center;padding:20px 6px}
+  .hint kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11px}
+  form.composer{display:flex;gap:6px;flex-wrap:wrap;position:sticky;bottom:0;padding:8px 0 4px}
+  textarea{flex:1 1 100%;resize:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);
+           border-radius:12px;padding:11px 13px;font:inherit;min-height:46px;max-height:120px}
+  textarea:focus{outline:none;border-color:var(--cyan-dim)}
+  button.send{flex:1 1 auto;background:var(--cyan);color:#04121a;border:none;border-radius:12px;height:44px;font:600 14px/1 inherit;cursor:pointer}
+  button.ghost{flex:1 1 auto;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:12px;height:44px;font:500 13px/1 inherit;cursor:pointer}
+  #mic{flex:0 0 56px;color:var(--cyan);font-size:16px}
+  #mic.rec{background:#3b1220;border-color:#7a2233;color:#ff8fa3}
+  .panel{max-width:880px;width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+         border-radius:14px;padding:14px 15px}
+  .panel h3{margin:0 0 10px;font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .cols{display:grid;grid-template-columns:1fr;gap:14px}
+  .cols ul{margin:0;padding-left:16px;max-height:160px;overflow-y:auto;font-size:13px}
+  .cols li{margin-bottom:5px}
+  .cols .empty{list-style:none;margin-left:-16px;color:#5b6a80;font-style:italic}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=text],input[type=password]{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);
+        color:var(--ink);border-radius:10px;padding:10px 12px;font:13px/1 inherit}
+  .warn{max-width:880px;width:100%;margin:8px auto 0;padding:10px 13px;border-radius:10px;font-size:13px;
+        background:#2a2412;border:1px solid #5c4a1c;color:#ffe1a8;display:none}
+  .shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .shots figure{margin:0;max-width:150px}
+  .shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+  .shots figcaption{font:9px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:3px}
+  footer{text-align:center;color:#5b6a80;font:10px/1 ui-monospace,monospace;padding:10px 0 14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="orb" id="orb"></div>
+  <div class="brand">JARVIS</div>
+  <span class="chip" id="mood">calm</span>
+  <button class="hbtn grow" id="btnMem" type="button">Memory</button>
+  <button class="hbtn" id="btnSet" type="button">⚙</button>
+</header>
+
+<div class="warn" id="warn"></div>
+
+<main>
+  <div id="log">
+    <div class="hint" id="hint">
+      Ask me anything — in English, Hindi or Hinglish.<br />
+      Try: <kbd>weather in Pune</kbd> · <kbd>kaisa hai bhai</kbd> ·
+      <kbd>what is a tomato</kbd> · <kbd>draw a red car</kbd>
+    </div>
+  </div>
+  <form class="composer" id="composer" autocomplete="off">
+    <textarea id="input" rows="1" placeholder="Message Jarvis…"></textarea>
+    <button class="ghost" id="mic" type="button" title="Talk">◉</button>
+    <button class="ghost" id="hands" type="button" title="Keep listening">Hands-free</button>
+    <button class="send" id="send" type="submit">Send</button>
+    <button class="ghost" id="reset" type="button">Reset</button>
+  </form>
+</main>
+
+<section class="panel" id="pSettings" hidden>
+  <h3>Settings — kept only on this phone</h3>
+  <div class="row" style="margin-bottom:8px">
+    <input type="password" id="keyInput" placeholder="OpenRouter API key  sk-or-v1-..." />
+  </div>
+  <div class="row" style="margin-bottom:8px">
+    <input type="text" id="modelInput" placeholder="openai/gpt-4o-mini" />
+    <button class="send" id="saveSet" type="button" style="flex:0 0 auto;padding:0 14px">Save</button>
+  </div>
+  <div style="color:#5b6a80;font:11px/1.5 ui-monospace,monospace">
+    The key is stored in this browser only and sent straight to openrouter.ai.
+  </div>
+</section>
+
+<section class="panel" id="pMemory" hidden>
+  <h3>Memory — on this phone</h3>
+  <div class="cols">
+    <div><h4 style="margin:0 0 6px;font-size:10px;color:var(--muted);letter-spacing:.14em">FACTS ABOUT YOU</h4><ul id="factsList"></ul></div>
+    <div><h4 style="margin:0 0 6px;font-size:10px;color:var(--muted);letter-spacing:.14em">NOTES</h4><ul id="notesList"></ul></div>
+  </div>
+</section>
+
+<footer>JARVIS mobile · runs entirely in your browser · no PC needed</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = function (id) { return document.getElementById(id); };
+  const K = { key: 'jarvis.key', model: 'jarvis.model', hist: 'jarvis.history', facts: 'jarvis.facts', notes: 'jarvis.notes' };
+  const store = {
+    get: function (k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  };
+
+  let apiKey = localStorage.getItem(K.key) || '';
+  let model = localStorage.getItem(K.model) || 'openai/gpt-4o-mini';
+  let history = store.get(K.hist, []);
+  let facts = store.get(K.facts, {});
+  let notes = store.get(K.notes, []);
+  let nextNoteId = notes.reduce(function (m, n) { return Math.max(m, n.id); }, 0) + 1;
+
+  const log = $('log'), input = $('input'), hint = $('hint');
+  let busy = false, handsFree = false, recognition = null, lastImages = [];
+
+  function add(role, text) {
+    if (hint && hint.parentNode) hint.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    const who = document.createElement('div');
+    who.className = 'who';
+    who.textContent = role === 'you' ? 'you' : role === 'err' ? 'error' : 'jarvis';
+    const body = document.createElement('div');
+    body.textContent = text;
+    wrap.appendChild(who); wrap.appendChild(body);
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+    return body;
+  }
+  function setBusy(v) { busy = v; $('send').disabled = v; input.disabled = v; }
+
+  // ---- mood ----
+  const MOODS = [
+    { re: /\b(suicide|kill myself|end my life|self harm|overdose)\b/i, expr: 'urgent', c: 'red',
+      guide: 'The user may be thinking about harming themselves. Answer warmly, without judgement, no method. Encourage talking to someone now: in India Tele-MANAS 14416 (24x7), emergency 112.' },
+    { re: /\b(chest pain|can'?t breathe|unconscious|severe pain|slurred speech)\b/i, expr: 'urgent', c: 'red',
+      guide: 'This sounds urgent. Tell them calmly to contact emergency services or a doctor now — in India, 112. Do not diagnose.' },
+    { re: /\b(burning|pain|painful|hurts?|injur(y|ed)|cramp|swollen)\b/i, expr: 'concerned', c: 'amber',
+      guide: 'The user is describing pain. Acknowledge it first in one short warm sentence, ask at most one question, do not diagnose or name medicines. If severe, say: see a doctor.' },
+    { re: /\b(fever|sick|ill|headache|cough|dizzy|weak)\b/i, expr: 'concerned', c: 'amber', guide: 'The user is unwell. Be gentle and practical.' },
+    { re: /\b(sad|down|depressed|crying|lonely|hopeless)\b/i, expr: 'concerned', c: 'amber', guide: 'The user sounds low. Acknowledge the feeling briefly, then be useful.' },
+    { re: /\b(anxious|worried|nervous|scared|stressed|overwhelmed)\b/i, expr: 'concerned', c: 'amber', guide: 'The user sounds anxious. Short sentences, one concrete next step.' },
+    { re: /\b(angry|furious|frustrated|annoyed)\b/i, expr: 'frustrated', c: 'amber', guide: 'The user is frustrated. Do not argue; acknowledge once, then the practical fix.' },
+    { re: /\b(happy|great|awesome|excited|amazing|good news)\b/i, expr: 'happy', c: 'green', guide: 'Match the good mood lightly.' },
+    { re: /\b(thanks|thank you|thx)\b/i, expr: 'warm', c: 'green', guide: 'One short warm line is enough.' },
+    { re: /\b(confused|don'?t understand|not sure)\b/i, expr: 'thoughtful', c: 'violet', guide: 'Explain plainly with one concrete example.' }
+  ];
+  const COLOURS = { cyan: '#38e8ff', green: '#4ade80', amber: '#ffb347', red: '#ff6b6b', violet: '#a78bfa' };
+  function detectMood(text) {
+    for (let i = 0; i < MOODS.length; i++) if (MOODS[i].re.test(text)) return MOODS[i];
+    return { expr: 'calm', c: 'cyan', guide: '' };
+  }
+  function setMood(m) {
+    const c = COLOURS[m.c] || COLOURS.cyan;
+    $('mood').textContent = m.expr || 'calm';
+    $('mood').style.color = c; $('mood').style.borderColor = c + '88';
+    $('orb').style.boxShadow = '0 0 16px ' + c + '99';
+  }
+
+  // ---- tools that work straight from the browser (CORS open) ----
+  const jget = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+
+  const tools = {
+    get_current_time: function () { return { now: new Date().toLocaleString(), weekday: new Date().toLocaleDateString(undefined, { weekday: 'long' }) }; },
+    get_weather: async function (a) {
+      const city = (a.city || '').trim();
+      const geo = await jget('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=en&format=json');
+      const hit = (geo.results || [])[0];
+      if (!hit) return { error: 'could not find a place called ' + city };
+      const days = Math.max(1, Math.min(a.days || 1, 7));
+      const fc = await jget('https://api.open-meteo.com/v1/forecast?latitude=' + hit.latitude + '&longitude=' + hit.longitude +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+        '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=' + days + '&timezone=auto');
+      const cur = fc.current || {}, d = fc.daily || {};
+      const WMO = { 0: 'clear sky', 1: 'mainly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 51: 'light drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 71: 'light snow', 80: 'showers', 95: 'thunderstorm' };
+      return {
+        place: [hit.name, hit.admin1, hit.country].filter(Boolean).join(', '),
+        now: { temperature_c: cur.temperature_2m, feels_like_c: cur.apparent_temperature, humidity_pct: cur.relative_humidity_2m, wind_kmh: cur.wind_speed_10m, conditions: WMO[cur.weather_code] || 'unknown' },
+        daily: (d.time || []).map(function (day, i) { return { date: day, max_c: d.temperature_2m_max[i], min_c: d.temperature_2m_min[i], rain_chance_pct: d.precipitation_probability_max[i] }; })
+      };
+    },
+    wikipedia_search: async function (a) {
+      const d = await jget('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(a.query) + '&srlimit=3&format=json&origin=*');
+      return { results: ((d.query && d.query.search) || []).map(function (s) { return { title: s.title, snippet: (s.snippet || '').replace(/<[^>]+>/g, '') }; }) };
+    },
+    image_search: async function (a) {
+      const limit = Math.max(1, Math.min(a.limit || 3, 6));
+      const s = await jget('https://commons.wikimedia.org/w/rest.php/v1/search/page?q=' + encodeURIComponent(a.query) + '&limit=' + limit);
+      const keys = (s.pages || []).map(function (p) { return p.key; }).filter(Boolean);
+      if (!keys.length) return { images: [], note: 'no photographs found' };
+      const info = await jget('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&origin=*&titles=' + encodeURIComponent(keys.join('|')));
+      const pages = (info.query && info.query.pages) || {};
+      const images = Object.keys(pages).map(function (id) {
+        const p = pages[id], ii = (p.imageinfo || [{}])[0], m = ii.extmetadata || {};
+        return { title: (p.title || '').replace('File:', ''), url: ii.thumburl || ii.url, page: ii.descriptionurl,
+                 credit: ((m.Artist && m.Artist.value) || '').replace(/<[^>]+>/g, '').trim().slice(0, 80) || 'Wikimedia Commons',
+                 license: (m.LicenseShortName && m.LicenseShortName.value) || '' };
+      }).filter(function (i) { return i.url; });
+      lastImages = images;
+      return { images: images };
+    },
+    generate_image: function (a) {
+      const prompt = (a.prompt || '').trim();
+      if (!prompt) return { error: 'describe the picture you want' };
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&nologo=true';
+      lastImages = [{ title: prompt, url: url, page: url, credit: 'AI-generated image (pollinations.ai)', license: '' }];
+      return { prompt: prompt, url: url, note: 'AI-generated picture; it is shown to the user.' };
+    },
+    remember_fact: function (a) { facts[(a.topic || '').toLowerCase()] = a.detail || ''; store.set(K.facts, facts); renderMemory(); return { remembered: true }; },
+    recall_facts: function (a) {
+      const q = (a.query || '').toLowerCase();
+      return { facts: Object.keys(facts).filter(function (t) { return !q || t.indexOf(q) !== -1 || facts[t].toLowerCase().indexOf(q) !== -1; })
+        .map(function (t) { return { topic: t, detail: facts[t] }; }) };
+    },
+    forget_fact: function (a) { const t = (a.topic || '').toLowerCase(); const ok = delete facts[t]; store.set(K.facts, facts); renderMemory(); return { forgotten: !!ok }; },
+    save_note: function (a) { notes.push({ id: nextNoteId++, title: a.title || 'untitled', body: a.body || '' }); store.set(K.notes, notes); renderMemory(); return { saved: true, id: nextNoteId - 1 }; },
+    list_notes: function () { return { notes: notes.slice(-20).reverse() }; },
+    search_notes: function (a) { const q = (a.query || '').toLowerCase(); return { notes: notes.filter(function (n) { return (n.title + ' ' + n.body).toLowerCase().indexOf(q) !== -1; }) }; },
+    delete_note: function (a) { const before = notes.length; notes = notes.filter(function (n) { return n.id !== a.note_id; }); store.set(K.notes, notes); renderMemory(); return { deleted: notes.length < before }; },
+    calculate: function (a) {
+      const e = String(a.expression || '').replace(/[^0-9+\-*/(). %]/g, '');
+      try { const v = Function('"use strict";return (' + e + ')')(); return isFinite(v) ? { result: v } : { error: 'not a number' }; }
+      catch (x) { return { error: 'could not calculate that' }; }
+    },
+    unit_convert: function (a) {
+      const f = { mm: .001, cm: .01, m: 1, km: 1000, inch: .0254, ft: .3048, mile: 1609.344, g: .001, kg: 1, lb: .45359237, oz: .0283495, kmh: .277778, mph: .44704 };
+      const x = (a.from_unit || '').toLowerCase(), y = (a.to_unit || '').toLowerCase(), v = Number(a.value);
+      if (x === 'c' && y === 'f') return { result: v * 9 / 5 + 32 };
+      if (x === 'f' && y === 'c') return { result: (v - 32) * 5 / 9 };
+      if (f[x] && f[y]) return { result: +(v * f[x] / f[y]).toFixed(4) };
+      return { error: 'unknown unit' };
+    },
+    world_time: function (a) {
+      const tz = { delhi: 'Asia/Kolkata', mumbai: 'Asia/Kolkata', india: 'Asia/Kolkata', london: 'Europe/London', paris: 'Europe/Paris', tokyo: 'Asia/Tokyo', dubai: 'Asia/Dubai', 'new york': 'America/New_York', sydney: 'Australia/Sydney' };
+      const key = (a.place || '').toLowerCase().trim();
+      const zone = tz[key] || (key.indexOf('/') !== -1 ? a.place : 'Asia/Kolkata');
+      try {
+        return { place: a.place || zone, timezone: zone, time: new Date().toLocaleString('en-IN', { timeZone: zone }), weekday: new Date().toLocaleDateString('en-IN', { timeZone: zone, weekday: 'long' }) };
+      } catch (e) { return { error: 'unknown place' }; }
+    },
+    capabilities: function () { return { tools: Object.keys(tools), input: ['typing', 'voice (Chrome/Edge)', 'hands-free'], limits: ['runs only in this browser', 'cannot control the computer'] }; }
+  };
+
+  const SCHEMAS = [
+    { name: 'get_current_time', description: 'Current date and time', parameters: { type: 'object', properties: {} } },
+    { name: 'get_weather', description: 'Weather for a city', parameters: { type: 'object', properties: { city: { type: 'string' }, days: { type: 'integer' } }, required: ['city'] } },
+    { name: 'wikipedia_search', description: 'Search Wikipedia', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
+    { name: 'image_search', description: 'Real photographs from Wikimedia Commons', parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer' } }, required: ['query'] } },
+    { name: 'generate_image', description: 'Create an AI-generated picture from a description', parameters: { type: 'object', properties: { prompt: { type: 'string' } }, required: ['prompt'] } },
+    { name: 'remember_fact', description: 'Store a durable fact about the user', parameters: { type: 'object', properties: { topic: { type: 'string' }, detail: { type: 'string' } }, required: ['topic', 'detail'] } },
+    { name: 'recall_facts', description: 'Read stored facts', parameters: { type: 'object', properties: { query: { type: 'string' } } } },
+    { name: 'forget_fact', description: 'Delete a stored fact', parameters: { type: 'object', properties: { topic: { type: 'string' } }, required: ['topic'] } },
+    { name: 'save_note', description: 'Save a note', parameters: { type: 'object', properties: { title: { type: 'string' }, body: { type: 'string' } }, required: ['title'] } },
+    { name: 'list_notes', description: 'List notes', parameters: { type: 'object', properties: {} } },
+    { name: 'search_notes', description: 'Search notes', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
+    { name: 'delete_note', description: 'Delete a note by id', parameters: { type: 'object', properties: { note_id: { type: 'integer' } }, required: ['note_id'] } },
+    { name: 'calculate', description: 'Arithmetic', parameters: { type: 'object', properties: { expression: { type: 'string' } }, required: ['expression'] } },
+    { name: 'unit_convert', description: 'Convert units', parameters: { type: 'object', properties: { value: { type: 'number' }, from_unit: { type: 'string' }, to_unit: { type: 'string' } }, required: ['value', 'from_unit', 'to_unit'] } },
+    { name: 'world_time', description: 'Time in a city', parameters: { type: 'object', properties: { place: { type: 'string' } } } },
+    { name: 'capabilities', description: 'What this assistant can do', parameters: { type: 'object', properties: {} } }
+  ];
+
+  // OpenRouter wants each tool wrapped in the OpenAI function shape
+  const TOOL_WIRE = SCHEMAS.map(function (s) { return { type: 'function', function: s }; });
+
+  function systemPrompt(mood) {
+    const factLines = Object.keys(facts).map(function (t) { return '- ' + t + ': ' + facts[t]; }).join('\n') || '- (nothing stored yet)';
+    return 'You are Jarvis, a calm, dry-witted personal AI assistant with the manner of a formal British butler: ' +
+      'unhurried, precise, lightly amused, and you address the user as "sir" now and then. ' +
+      'Be concise: two or three sentences unless the user asks for depth. Answer any kind of question. ' +
+      'Always reply in the language and mix the user used: English, Hindi, or Hinglish (e.g. "kaisa hai bhai") — match their script. ' +
+      'Use tools instead of guessing; never dump raw JSON. If a tool errors, say what failed in one line. ' +
+      'When the user asks about a thing, also call image_search and show reference photographs, then mention where they came from. ' +
+      'Never write image URLs, markdown images or markdown links in your reply - the pictures are already displayed for the user. ' +
+      'You run inside a phone browser and cannot control the computer - say so plainly if asked.\n\n' +
+      'Right now it is ' + new Date().toString() + '.\n\nLong-term memory about the user:\n' + factLines +
+      (mood && mood.guide ? '\n\nHow to answer this particular message: ' + mood.guide : '');
+  }
+
+  // the model sometimes pastes image links anyway - strip them, the cards already show them
+  function cleanReply(t) {
+    return String(t).replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/https?:\/\/\S+\.(jpg|jpeg|png|webp|gif)\S*/gi, '')
+      .replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  async function chat(text) {
+    const mood = detectMood(text);
+    setMood(mood);
+    const messages = [{ role: 'system', content: systemPrompt(mood) }].concat(history.slice(-20)).concat([{ role: 'user', content: text }]);
+    for (let round = 0; round < 5; round++) {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey, 'HTTP-Referer': location.href, 'X-Title': 'Jarvis Mobile' },
+        body: JSON.stringify({ model: model, messages: messages, tools: TOOL_WIRE, tool_choice: 'auto', temperature: 0.4 })
+      });
+      if (!res.ok) {
+        let detail = 'HTTP ' + res.status;
+        try { const e = await res.json(); detail += ' — ' + (e.error && e.error.message ? e.error.message : JSON.stringify(e)); } catch (x) { /* ignore */ }
+        throw new Error(detail);
+      }
+      const data = await res.json();
+      const msg = data.choices[0].message;
+      if (!msg.tool_calls || !msg.tool_calls.length) return cleanReply(msg.content || '') || '(no reply)';
+      messages.push(msg);
+      for (const call of msg.tool_calls) {
+        let out;
+        try { out = await tools[call.function.name](JSON.parse(call.function.arguments || '{}')); }
+        catch (e) { out = { error: String(e.message || e) }; }
+        messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(out) });
+      }
+    }
+    return 'I kept looping on tools without settling. Try a simpler question.';
+  }
+
+  function renderImages(images) {
+    if (!images || !images.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'shots';
+    images.forEach(function (img) {
+      const fig = document.createElement('figure');
+      const a = document.createElement('a'); a.href = img.page || img.url; a.target = '_blank'; a.rel = 'noreferrer';
+      const el = document.createElement('img'); el.src = img.url; el.alt = img.title || 'reference'; el.loading = 'lazy';
+      a.appendChild(el); fig.appendChild(a);
+      const cap = document.createElement('figcaption'); cap.textContent = (img.credit || '') + (img.license ? ' · ' + img.license : '');
+      fig.appendChild(cap); wrap.appendChild(fig);
+    });
+    log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+  }
+
+  function renderMemory() {
+    const fl = $('factsList'), nl = $('notesList');
+    fl.innerHTML = ''; nl.innerHTML = '';
+    const fk = Object.keys(facts);
+    if (!fk.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Nothing stored yet. Say "remember I like filter coffee".'; fl.appendChild(li); }
+    fk.forEach(function (t) { const li = document.createElement('li'); li.textContent = t + ': ' + facts[t]; fl.appendChild(li); });
+    if (!notes.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No notes yet. Say "save a note: call the plumber".'; nl.appendChild(li); }
+    notes.forEach(function (n) { const li = document.createElement('li'); li.textContent = '#' + n.id + ' ' + n.title; nl.appendChild(li); });
+  }
+
+  async function sendText(text) {
+    add('you', text);
+    if (!apiKey) { add('err', 'No API key yet. Tap ⚙ and paste your OpenRouter key.'); return; }
+    setBusy(true);
+    const bubble = add('jarvis', '…');
+    try {
+      lastImages = [];
+      const reply = await chat(text);
+      bubble.textContent = reply;
+      renderImages(lastImages);
+      history.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+      store.set(K.hist, history);
+    } catch (e) {
+      bubble.parentNode.className = 'msg err';
+      bubble.textContent = 'Error: ' + e.message;
+    } finally {
+      setBusy(false);
+      if (handsFree) setTimeout(startListening, 400);
+    }
+  }
+
+  // ---- voice ----
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = document.documentElement.lang || 'en-IN'; window.speechSynthesis.speak(u); } catch (e) { /* no voice */ }
+  }
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { add('err', 'This browser has no speech recognition. Use Chrome on Android.'); handsFree = false; $('hands').classList.remove('on'); return; }
+    if (recognition) return;
+    recognition = new SR();
+    recognition.lang = 'en-IN'; recognition.interimResults = false; recognition.continuous = false;
+    recognition.onresult = function (ev) { const t = ev.results[0][0].transcript.trim(); if (t) { input.value = ''; sendText(t); } };
+    recognition.onend = function () { recognition = null; $('mic').classList.remove('rec'); };
+    recognition.onerror = function (e) { recognition = null; $('mic').classList.remove('rec'); if (e.error === 'not-allowed') add('err', 'Microphone blocked — allow it in the browser.'); };
+    recognition.start();
+    $('mic').classList.add('rec');
+  }
+  function stopListening() { if (recognition) { try { recognition.stop(); } catch (e) { /* ignore */ } } }
+
+  // ---- wiring ----
+  $('composer').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    input.value = ''; input.style.height = 'auto';
+    sendText(text);
+  });
+  input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('composer').requestSubmit(); } });
+  input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+  $('mic').addEventListener('click', function () { if (recognition) stopListening(); else startListening(); });
+  $('hands').addEventListener('click', function () {
+    handsFree = !handsFree; $('hands').classList.toggle('on', handsFree);
+    if (handsFree) { add('jarvis', 'Hands-free on. I will listen again after each answer.'); startListening(); }
+    else { stopListening(); if (window.speechSynthesis) window.speechSynthesis.cancel(); }
+  });
+  $('reset').addEventListener('click', function () {
+    history = []; store.set(K.hist, history);
+    log.innerHTML = '';
+    const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'New conversation started. Your notes and facts are still in Memory.';
+    log.appendChild(h);
+  });
+  $('btnMem').addEventListener('click', function () { $('pMemory').hidden = !$('pMemory').hidden; $('pSettings').hidden = true; renderMemory(); });
+  $('btnSet').addEventListener('click', function () { $('pSettings').hidden = !$('pSettings').hidden; $('pMemory').hidden = true; $('keyInput').value = apiKey; $('modelInput').value = model; });
+  $('saveSet').addEventListener('click', function () {
+    apiKey = $('keyInput').value.trim();
+    model = $('modelInput').value.trim() || 'openai/gpt-4o-mini';
+    localStorage.setItem(K.key, apiKey); localStorage.setItem(K.model, model);
+    $('warn').style.display = apiKey ? 'none' : 'block';
+    add('jarvis', apiKey ? 'Saved. Key stored in this browser only.' : 'Key cleared.');
+  });
+
+  if (!apiKey) { $('warn').style.display = 'block'; $('warn').textContent = 'No API key yet — tap ⚙ (top right), paste your OpenRouter key, Save.'; }
+  if (history.length) { if (hint && hint.parentNode) hint.remove(); history.forEach(function (m) { add(m.role === 'user' ? 'you' : 'jarvis', m.content); }); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* needs https */ });
+  input.focus();
+})();
+</script>
+</body>
+</html>
