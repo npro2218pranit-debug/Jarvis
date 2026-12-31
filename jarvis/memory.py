@@ -150,6 +150,16 @@ class Memory:
             self._conn.commit()
             self.revision += 1
 
+    def seed_facts(self, facts: list[tuple[str, str]]) -> int:
+        """Insert facts that do not exist yet. Returns how many were added."""
+        added = 0
+        for topic, detail in facts:
+            key = topic.strip().lower()
+            if not self.recall(key, limit=1):
+                self.remember(key, detail)
+                added += 1
+        return added
+
     def recall(self, query: str | None = None, limit: int = 25) -> list[dict[str, Any]]:
         if query:
             like = f"%{query}%"

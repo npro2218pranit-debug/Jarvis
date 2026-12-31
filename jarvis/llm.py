@@ -91,6 +91,8 @@ class Jarvis:
         if problems:
             raise ConfigError(" ".join(problems))
         self.memory = memory or Memory()
+        if config.SEED_FACTS:
+            self.memory.seed_facts(config.SEED_FACTS)
         self.toolbox = ToolBox(self.memory)
         self.provider = config.PROVIDER
         self._client = self._make_client()
