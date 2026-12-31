@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.12.5"
-BUILD_STAMP = "v0.12.5"
+VERSION = "0.13.0"
+BUILD_STAMP = "v0.13.0"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
@@ -95,6 +95,48 @@ SEED_FACTS = [
      "Beast Philanthropy and the show Beast Games. Logo: a blue panther facing right with a "
      "pink lightning bolt through its eye, on a white-and-blue striped background, with the "
      "word MrBeast in black brush lettering."),
+    ("t-series",
+     "T-Series - Indian music label and film studio, the second most-subscribed channel on "
+     "YouTube with about 317 million subscribers (Dec 2026); India's biggest channel."),
+    ("pewdiepie",
+     "PewDiePie (Felix Kjellberg) - Swedish YouTuber, about 109 million subscribers, one of "
+     "the biggest individual creators; gaming, comedy and commentary."),
+    ("cocomelon",
+     "Cocomelon - American kids' nursery-rhyme channel, about 204 million subscribers, one of "
+     "the most-subscribed channels on YouTube."),
+    ("mark rober",
+     "Mark Rober - American engineer and YouTuber, about 90 million subscribers, known for "
+     "science and engineering builds and experiments."),
+    ("dude perfect",
+     "Dude Perfect - American sports and entertainment group, about 63 million subscribers, "
+     "known for trick shots and challenge videos."),
+    ("ishowspeed",
+     "IShowSpeed (Darren Watkins Jr.) - American streamer and YouTuber, about 64.5 million "
+     "subscribers, known for gaming and energetic livestreams."),
+    ("carryminati",
+     "CarryMinati (Ajey Nagar) - Indian YouTuber, about 45.8 million subscribers, known for "
+     "roast and comedy videos, gaming and rap; one of India's biggest creators."),
+    ("total gaming",
+     "Total Gaming (Ajay) - Indian gaming YouTuber, about 46.1 million subscribers, known for "
+     "Free Fire, GTA 5 and BGMI gameplay in Hindi."),
+    ("bb ki vines",
+     "BB Ki Vines - Bhuvan Bam's Indian comedy channel, about 26.5 million subscribers, known "
+     "for sketch characters like Titu Mama and Banchoddas."),
+    ("amit bhadana",
+     "Amit Bhadana - Indian comedy YouTuber, about 24.2 million subscribers, known for short "
+     "comedy sketches."),
+    ("dhruv rathee",
+     "Dhruv Rathee - Indian YouTuber and educator, about 33.4 million subscribers, known for "
+     "news explainers and documentary-style videos in Hindi and English."),
+    ("mr. indian hacker",
+     "MR. INDIAN HACKER - Indian science and experiments channel, about 54.4 million "
+     "subscribers, known for DIY gadgets and experiment videos."),
+    ("ashish chanchlani",
+     "Ashish Chanchlani - Indian comedy YouTuber, about 32.8 million subscribers, known for "
+     "comedy vines and sketches."),
+    ("sourav joshi",
+     "Sourav Joshi Vlogs - Indian vlogger, about 42.8 million subscribers, daily family "
+     "vlogs."),
 ]
 
 PERSONA = os.getenv(

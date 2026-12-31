@@ -136,14 +136,31 @@
     facts['techno gamerz'] = 'Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, real name Ujjwal Chaurasia, about 54.4 million subscribers, known for gaming videos, one of India\'s biggest YouTubers. Logo: a gold hexagonal shield badge with a bold black \'TG\' monogram in the centre, on a black background.';
     store.set(K.facts, facts);
   }
-  if (!Object.keys(facts).length) {
-    facts = {
-      'itz_senkai47': 'YouTube channel by the user\'s friend: about 58 subscribers, makes eFootball and Roblox videos. Real name: Sankalp Kumar Shakya. Logo: black-and-white manga-style avatar of a white-haired character wearing an eyepatch.',
-      'techno gamerz': 'Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, real name Ujjwal Chaurasia, about 54.4 million subscribers, known for gaming videos, one of India\'s biggest YouTubers. Logo: a gold hexagonal shield badge with a bold black \'TG\' monogram in the centre, on a black background.',
-      'mrbeast': 'MrBeast (Jimmy Donaldson) - American YouTuber behind the most-subscribed channel on YouTube: about 533 million subscribers (December 2026), 1,000+ videos and over 150 billion views. Known for big challenge and giveaway videos, Feastables chocolate, Beast Philanthropy and the show Beast Games. Logo: a blue panther facing right with a pink lightning bolt through its eye, on a white-and-blue striped background, with the word MrBeast in black brush lettering.'
-    };
-    store.set(K.facts, facts);
-  }
+  const DEFAULT_FACTS = {
+    'itz_senkai47': "YouTube channel by the user's friend: about 58 subscribers, makes eFootball and Roblox videos. Real name: Sankalp Kumar Shakya. Logo: black-and-white manga-style avatar of a white-haired character wearing an eyepatch. If the user mentions itz_senkai47, you know who they mean.",
+    'techno gamerz': "Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, real name Ujjwal Chaurasia, about 54.4 million subscribers, known for gaming videos, and one of India's biggest YouTubers. Logo: a gold hexagonal shield badge with a bold black 'TG' monogram in the centre, on a black background.",
+    'mrbeast': 'MrBeast (Jimmy Donaldson) - American YouTuber behind the most-subscribed channel on YouTube: about 533 million subscribers (December 2026), 1,000+ videos and over 150 billion views. Known for big challenge and giveaway videos, Feastables chocolate, Beast Philanthropy and the show Beast Games. Logo: a blue panther facing right with a pink lightning bolt through its eye, on a white-and-blue striped background, with the word MrBeast in black brush lettering.',
+    't-series': "T-Series - Indian music label and film studio, the second most-subscribed channel on YouTube with about 317 million subscribers (Dec 2026); India's biggest channel.",
+    'pewdiepie': 'PewDiePie (Felix Kjellberg) - Swedish YouTuber, about 109 million subscribers, one of the biggest individual creators; gaming, comedy and commentary.',
+    'cocomelon': "Cocomelon - American kids' nursery-rhyme channel, about 204 million subscribers, one of the most-subscribed channels on YouTube.",
+    'mark rober': 'Mark Rober - American engineer and YouTuber, about 90 million subscribers, known for science and engineering builds and experiments.',
+    'dude perfect': 'Dude Perfect - American sports and entertainment group, about 63 million subscribers, known for trick shots and challenge videos.',
+    'ishowspeed': 'IShowSpeed (Darren Watkins Jr.) - American streamer and YouTuber, about 64.5 million subscribers, known for gaming and energetic livestreams.',
+    'carryminati': "CarryMinati (Ajey Nagar) - Indian YouTuber, about 45.8 million subscribers, known for roast and comedy videos, gaming and rap; one of India's biggest creators.",
+    'total gaming': 'Total Gaming (Ajay) - Indian gaming YouTuber, about 46.1 million subscribers, known for Free Fire, GTA 5 and BGMI gameplay in Hindi.',
+    'bb ki vines': "BB Ki Vines - Bhuvan Bam's Indian comedy channel, about 26.5 million subscribers, known for sketch characters like Titu Mama and Banchoddas.",
+    'amit bhadana': 'Amit Bhadana - Indian comedy YouTuber, about 24.2 million subscribers, known for short comedy sketches.',
+    'dhruv rathee': 'Dhruv Rathee - Indian YouTuber and educator, about 33.4 million subscribers, known for news explainers and documentary-style videos in Hindi and English.',
+    'mr. indian hacker': 'MR. INDIAN HACKER - Indian science and experiments channel, about 54.4 million subscribers, known for DIY gadgets and experiment videos.',
+    'ashish chanchlani': 'Ashish Chanchlani - Indian comedy YouTuber, about 32.8 million subscribers, known for comedy vines and sketches.',
+    'sourav joshi': 'Sourav Joshi Vlogs - Indian vlogger, about 42.8 million subscribers, daily family vlogs.'
+  };
+  Object.keys(DEFAULT_FACTS).forEach(function (k) {
+    if (!facts[k]) facts[k] = DEFAULT_FACTS[k];
+    else if (facts[k].indexOf('Logo') === -1 && DEFAULT_FACTS[k].indexOf('Logo') !== -1) facts[k] = DEFAULT_FACTS[k];
+  });
+  store.set(K.facts, facts);
+
   let notes = store.get(K.notes, []);
   let nextNoteId = notes.reduce(function (m, n) { return Math.max(m, n.id); }, 0) + 1;
 
