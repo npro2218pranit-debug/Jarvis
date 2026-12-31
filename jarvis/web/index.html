@@ -161,7 +161,7 @@
   </form>
 </main>
 
-<footer>JARVIS <span id="stamp">v0.9.0</span> · built 2026-12-31 00:30 IST</footer>
+<footer>JARVIS <span id="stamp">v0.10.0</span> · built 2026-12-31 01:10 IST</footer>
 
 <script>
 (function () {
@@ -419,7 +419,7 @@
       const r = await fetch('/api/health');
       const h = await r.json();
       meta.innerHTML = 'provider <b>' + h.provider + '</b><br>model <b>' + (h.model || '—') + '</b>';
-      document.getElementById('stamp').textContent = h.version || 'v0.9.0';
+      document.getElementById('stamp').textContent = h.version || 'v0.10.0';
       if (!h.configured) {
         showBanner('Not configured: ' + (h.config_error || 'add your API key to .env') +
                    ' — chat will fail until then.');

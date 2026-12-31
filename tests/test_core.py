@@ -246,6 +246,22 @@ def test_image_search_shape() -> None:
     check("image search records them for the UI", len(box.last_images) == 1)
 
 
+def test_helpers() -> None:
+    box = ToolBox(Memory(str(Path(tempfile.mkdtemp()) / "helpers.db")))
+
+    def run(name, args):
+        return json.loads(box.run(name, args))
+
+    check("calculate does maths", run("calculate", {"expression": "12*8+5"})["result"] == 101)
+    check("calculate refuses code", "error" in run("calculate", {"expression": "__import__('os')"}))
+    check("C to F", run("unit_convert", {"value": 100, "from_unit": "C", "to_unit": "F"})["result"] == 212.0)
+    check("km to mile", abs(run("unit_convert", {"value": 5, "from_unit": "km", "to_unit": "mile"})["result"] - 3.1069) < 0.01)
+    check("world_time knows Tokyo", run("world_time", {"place": "Tokyo"})["timezone"] == "Asia/Tokyo")
+    check("world_time defaults to India", run("world_time", {"place": "mumbai"})["timezone"] == "Asia/Kolkata")
+    check("everyday helpers are grouped",
+          "everyday helpers" in box.capabilities()["groups"])
+
+
 def test_routes() -> None:
     from jarvis import server
 
@@ -268,6 +284,7 @@ def main() -> int:
     test_capabilities()
     test_image_search_shape()
     test_routes()
+    test_helpers()
     print()
     if FAILS:
         print(f"{len(FAILS)} check(s) failed: {', '.join(FAILS)}")

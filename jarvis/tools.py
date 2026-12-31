@@ -61,6 +61,13 @@ class ToolBox:
             "wikipedia_search": self.wikipedia_search,
             "youtube_search": self.youtube_search,
             "generate_image": self.generate_image,
+            "news_search": self.news_search,
+            "dictionary": self.dictionary,
+            "translate": self.translate,
+            "currency_convert": self.currency_convert,
+            "calculate": self.calculate,
+            "unit_convert": self.unit_convert,
+            "world_time": self.world_time,
             "connectors_list": self.connectors_list,
             "files_search": self.files_search,
             "files_read": self.files_read,
@@ -529,6 +536,153 @@ class ToolBox:
                 "note": "AI-generated picture; it is shown to the user. Say you made it."}
 
 
+    # --- everyday helpers -------------------------------------------------
+    def news_search(self, query: str, limit: int = 5) -> dict[str, Any]:
+        """Headlines from Google News RSS (no key)."""
+        import xml.etree.ElementTree as ET
+
+        limit = max(1, min(int(limit), 10))
+        resp = net.get(
+            "https://news.google.com/rss/search",
+            params={"q": query, "hl": "en-IN", "gl": "IN", "ceid": "IN:en"},
+        )
+        resp.raise_for_status()
+        root = ET.fromstring(resp.content)
+        items = []
+        for item in root.iter("item"):
+            items.append({
+                "title": (item.findtext("title") or "").strip(),
+                "link": (item.findtext("link") or "").strip(),
+                "published": (item.findtext("pubDate") or "").strip(),
+            })
+            if len(items) >= limit:
+                break
+        return {"query": query, "source": "google news", "headlines": items}
+
+    def dictionary(self, word: str) -> dict[str, Any]:
+        """Meaning, pronunciation and examples for an English word."""
+        word = (word or "").strip()
+        resp = net.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + urllib.parse.quote(word))
+        if resp.status_code == 404:
+            return {"error": f"no definition found for {word!r}"}
+        resp.raise_for_status()
+        data = resp.json()
+        entry = data[0] if isinstance(data, list) and data else {}
+        meanings = []
+        for m in (entry.get("meanings") or [])[:3]:
+            defs = [d.get("definition", "") for d in (m.get("definitions") or [])[:2]]
+            meanings.append({"part_of_speech": m.get("partOfSpeech", ""), "definitions": defs})
+        return {
+            "word": entry.get("word", word),
+            "phonetic": entry.get("phonetic", ""),
+            "meanings": meanings,
+        }
+
+    def translate(self, text: str, to: str, source: str = "en") -> dict[str, Any]:
+        """Translate text between languages using the free MyMemory API."""
+        text = (text or "").strip()
+        if not text:
+            return {"error": "nothing to translate"}
+        resp = net.get(
+            "https://api.mymemory.translated.net/get",
+            params={"q": text[:500], "langpair": f"{source}|{to}"},
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return {
+            "from": source, "to": to,
+            "translated": (data.get("responseData") or {}).get("translatedText", ""),
+        }
+
+    def currency_convert(self, amount: float, from_currency: str, to_currency: str) -> dict[str, Any]:
+        """Convert money using live exchange rates."""
+        frm = (from_currency or "USD").upper()
+        to = (to_currency or "INR").upper()
+        resp = net.get(f"https://open.er-api.com/v6/latest/{frm}")
+        resp.raise_for_status()
+        data = resp.json()
+        rate = (data.get("rates") or {}).get(to)
+        if rate is None:
+            return {"error": f"no rate for {to}"}
+        try:
+            amount = float(amount)
+        except (TypeError, ValueError):
+            return {"error": "amount must be a number"}
+        return {"amount": amount, "from": frm, "to": to, "rate": rate,
+                "converted": round(amount * rate, 2), "date": data.get("time_last_update_utc", "")}
+
+    def calculate(self, expression: str) -> dict[str, Any]:
+        """Do arithmetic safely - no eval, only numbers and operators."""
+        import ast
+        import operator
+
+        ops = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+               ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod,
+               ast.USub: operator.neg}
+
+        def ev(node: Any) -> float:
+            if isinstance(node, ast.Expression):
+                return ev(node.body)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return node.value
+            if isinstance(node, ast.BinOp) and type(node.op) in ops:
+                return ops[type(node.op)](ev(node.left), ev(node.right))
+            if isinstance(node, ast.UnaryOp) and type(node.op) in ops:
+                return ops[type(node.op)](ev(node.operand))
+            raise ValueError("only numbers, + - * / % and ** are allowed")
+
+        try:
+            tree = ast.parse(str(expression).replace("^", "**"), mode="eval")
+            result = ev(tree)
+        except Exception as exc:
+            return {"error": f"could not calculate that: {exc}"}
+        return {"expression": expression, "result": result}
+
+    def unit_convert(self, value: float, from_unit: str, to_unit: str) -> dict[str, Any]:
+        """Convert length, mass, temperature and speed units."""
+        factors = {
+            "mm": 0.001, "cm": 0.01, "m": 1.0, "km": 1000.0, "inch": 0.0254, "ft": 0.3048,
+            "mile": 1609.344, "g": 0.001, "kg": 1.0, "lb": 0.45359237, "oz": 0.0283495,
+            "kmh": 0.277778, "mph": 0.44704, "ms": 1.0,
+        }
+        a = (from_unit or "").lower()
+        b = (to_unit or "").lower()
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return {"error": "value must be a number"}
+        temp = {"c": "c", "celsius": "c", "f": "f", "fahrenheit": "f", "k": "k", "kelvin": "k"}
+        if a in temp and b in temp:
+            c = value if temp[a] == "c" else (value - 32) * 5 / 9 if temp[a] == "f" else value - 273.15
+            out = c if temp[b] == "c" else c * 9 / 5 + 32 if temp[b] == "f" else c + 273.15
+            return {"value": value, "from": from_unit, "to": to_unit, "result": round(out, 2)}
+        if a not in factors or b not in factors:
+            return {"error": "unknown unit. Try km, m, cm, inch, ft, mile, kg, g, lb, oz, kmh, mph, C, F, K"}
+        return {"value": value, "from": from_unit, "to": to_unit,
+                "result": round(value * factors[a] / factors[b], 4)}
+
+    def world_time(self, place: str = "") -> dict[str, Any]:
+        """Current time in a city or timezone (offline)."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        city = (place or "").strip().lower()
+        zones = {
+            "delhi": "Asia/Kolkata", "mumbai": "Asia/Kolkata", "india": "Asia/Kolkata",
+            "pune": "Asia/Kolkata", "bhopal": "Asia/Kolkata", "london": "Europe/London",
+            "paris": "Europe/Paris", "new york": "America/New_York", "tokyo": "Asia/Tokyo",
+            "dubai": "Asia/Dubai", "sydney": "Australia/Sydney", "moscow": "Europe/Moscow",
+            "singapore": "Asia/Singapore", "beijing": "Asia/Shanghai",
+        }
+        zone = zones.get(city) or (place.strip() if "/" in place else "Asia/Kolkata")
+        try:
+            now = datetime.now(ZoneInfo(zone))
+        except Exception:
+            return {"error": f"unknown place or timezone: {place!r}"}
+        return {"place": place or zone, "timezone": zone,
+                "time": now.strftime("%Y-%m-%d %H:%M"), "weekday": now.strftime("%A")}
+
+
     # --- connectors + self-knowledge -------------------------------------
     def connectors_list(self) -> dict[str, Any]:
         return connectors.list_connectors()
@@ -554,6 +708,9 @@ class ToolBox:
                 groups.setdefault("find information", []).append(name)
             elif name in ("files_search", "files_read", "connectors_list"):
                 groups.setdefault("read your files and connectors", []).append(name)
+            elif name in ("news_search", "dictionary", "translate", "currency_convert",
+                          "calculate", "unit_convert", "world_time"):
+                groups.setdefault("everyday helpers", []).append(name)
             else:
                 groups.setdefault("answer questions", []).append(name)
         return {
@@ -698,6 +855,23 @@ SCHEMAS: list[dict[str, Any]] = [
         "Use it when the user asks you to draw, make or generate an image.",
         {"prompt": {"type": "string"}}, ["prompt"],
     ),
+    _schema("news_search", "Latest news headlines on a topic.",
+            {"query": {"type": "string"}, "limit": {"type": "integer"}}, ["query"]),
+    _schema("dictionary", "Definition and pronunciation of an English word.",
+            {"word": {"type": "string"}}, ["word"]),
+    _schema("translate", "Translate text from one language to another.",
+            {"text": {"type": "string"}, "to": {"type": "string"}, "source": {"type": "string"}},
+            ["text", "to"]),
+    _schema("currency_convert", "Convert an amount of money between currencies.",
+            {"amount": {"type": "number"}, "from_currency": {"type": "string"},
+             "to_currency": {"type": "string"}}, ["amount", "from_currency", "to_currency"]),
+    _schema("calculate", "Do arithmetic: numbers, + - * / % ** only.",
+            {"expression": {"type": "string"}}, ["expression"]),
+    _schema("unit_convert", "Convert length, mass, temperature or speed units.",
+            {"value": {"type": "number"}, "from_unit": {"type": "string"},
+             "to_unit": {"type": "string"}}, ["value", "from_unit", "to_unit"]),
+    _schema("world_time", "Current time in a city or timezone, e.g. 'Tokyo' or 'Europe/London'.",
+            {"place": {"type": "string"}}, []),
     _schema(
         "capabilities",
         "Describe what you can do, which connectors are available, and the ways the user can "

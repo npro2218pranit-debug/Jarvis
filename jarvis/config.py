@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.9.0"
-BUILD_STAMP = "v0.9.0"
+VERSION = "0.10.0"
+BUILD_STAMP = "v0.10.0"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
@@ -86,6 +86,9 @@ PERSONA = os.getenv(
     "When you use a tool, summarise its result in your own words; never dump raw JSON. "
     "Always reply in the language and mix the user used: English, Hindi, or Hinglish "
     "(for example 'kaisa hai bhai') - match their script too. "
+    "You also have news_search, dictionary, translate, currency_convert, calculate, "
+    "unit_convert and world_time - use them for headlines, word meanings, translations, "
+    "money, maths, units and times instead of guessing. "
     "For facts also try wikipedia_search; for videos or tutorials use youtube_search; "
     "when the user asks you to draw, make or generate a picture, call generate_image. "
     "When the user asks about a thing - a fruit, an animal, a car, a place - also call "

@@ -229,7 +229,7 @@ The loop is always the same:
 
 ---
 
-## 3a. What Jarvis can do (26 tools)
+## 3a. What Jarvis can do (35 tools)
 
 | Group | Tools |
 |---|---|
@@ -239,6 +239,7 @@ The loop is always the same:
 | Machine | `open_app`, `open_url`, `system_status`, `system_power`, `system_volume`, `system_brightness`, `lock_screen`, `take_screenshot` |
 | Files and connectors | `files_search`, `files_read`, `connectors_list`, `capabilities` |
 | Visual | `image_search`, `generate_image` |
+| Everyday | `news_search`, `dictionary`, `translate`, `currency_convert`, `calculate`, `unit_convert`, `world_time` |
 
 `ask_other_ai` puts the same question to a second model through OpenRouter, so you can
 cross-check an answer or get a second source. Set `JARVIS_SECOND_AI_MODEL` to pick which one;
