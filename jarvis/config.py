@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.12.4"
-BUILD_STAMP = "v0.12.4"
+VERSION = "0.12.5"
+BUILD_STAMP = "v0.12.5"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
@@ -79,18 +79,22 @@ FILES_DIR = os.getenv("JARVIS_FILES_DIR", str(Path.home() / "JarvisFiles"))
 SEED_FACTS = [
     ("itz_senkai47",
      "YouTube channel by the user's friend: about 58 subscribers, makes eFootball and Roblox "
-     "videos. Logo: black-and-white manga-style avatar of a white-haired character wearing an "
-     "eyepatch. If the user mentions itz_senkai47, you know who they mean."),
+     "videos. Real name: Sankalp Kumar Shakya. Logo: black-and-white manga-style avatar of a "
+     "white-haired character wearing an eyepatch. If the user mentions itz_senkai47, you know "
+     "who they mean."),
     ("techno gamerz",
-     "Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, about 54.4 million "
-     "subscribers, known for gaming videos, and one of India's biggest YouTubers. "
+     "Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, real name Ujjwal "
+     "Chaurasia, about 54.4 million subscribers, known for gaming videos, and one of India's "
+     "biggest YouTubers. "
      "Logo: a gold hexagonal shield badge with a bold black 'TG' monogram in the centre, "
      "on a black background."),
     ("mrbeast",
      "MrBeast (Jimmy Donaldson) - American YouTuber behind the most-subscribed channel on "
      "YouTube: about 533 million subscribers (December 2026), 1,000+ videos and over 150 "
      "billion views. Known for big challenge and giveaway videos, Feastables chocolate, "
-     "Beast Philanthropy and the show Beast Games."),
+     "Beast Philanthropy and the show Beast Games. Logo: a blue panther facing right with a "
+     "pink lightning bolt through its eye, on a white-and-blue striped background, with the "
+     "word MrBeast in black brush lettering."),
 ]
 
 PERSONA = os.getenv(
