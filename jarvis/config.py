@@ -21,8 +21,8 @@ else:
 load_dotenv(ROOT / ".env")
 
 APP_NAME = "Jarvis"
-VERSION = "0.12.1"
-BUILD_STAMP = "v0.12.1"
+VERSION = "0.12.2"
+BUILD_STAMP = "v0.12.2"
 
 # --- provider -------------------------------------------------------------
 PROVIDER = os.getenv("JARVIS_PROVIDER", "openai").strip().lower()
@@ -81,6 +81,9 @@ SEED_FACTS = [
      "YouTube channel by the user's friend: about 58 subscribers, makes eFootball and Roblox "
      "videos. Logo: black-and-white manga-style avatar of a white-haired character wearing an "
      "eyepatch. If the user mentions itz_senkai47, you know who they mean."),
+    ("techno gamerz",
+     "Techno Gamerz (also called Techno Gamer) - Indian gaming YouTuber, about 54.4 million "
+     "subscribers, known for gaming videos, and one of India's biggest YouTubers."),
 ]
 
 PERSONA = os.getenv(
