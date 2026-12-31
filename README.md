@@ -234,11 +234,11 @@ The loop is always the same:
 | Group | Tools |
 |---|---|
 | Time and weather | `get_current_time`, `get_weather` (current + 7-day, cached 10 min) |
-| Web | `web_search`, `fetch_url` (reads a page's text so it can cite it), `ask_other_ai`, `image_search` |
+| Web | `web_search`, `fetch_url` (reads a page's text so it can cite it), `ask_other_ai`, `image_search`, `wikipedia_search`, `youtube_search`, `generate_image` |
 | Memory | `save_note`, `list_notes`, `search_notes`, `delete_note`, `remember_fact`, `recall_facts`, `forget_fact` |
 | Machine | `open_app`, `open_url`, `system_status`, `system_power`, `system_volume`, `system_brightness`, `lock_screen`, `take_screenshot` |
 | Files and connectors | `files_search`, `files_read`, `connectors_list`, `capabilities` |
-| Visual | `image_search`, `parts_command` |
+| Visual | `image_search`, `generate_image` |
 
 `ask_other_ai` puts the same question to a second model through OpenRouter, so you can
 cross-check an answer or get a second source. Set `JARVIS_SECOND_AI_MODEL` to pick which one;
@@ -247,27 +247,16 @@ it falls back to your main model. Disable with `JARVIS_ALLOW_SECOND_AI=0`.
 `fetch_url` refuses localhost, `192.168.*`, `169.254.*` and `.local` addresses, so the model
 cannot use it to probe your own network.
 
-### "What does an Alto K10 look like?" — the full answer
+### Sources, images and pictures
 
-Ask that and Jarvis answers in four layers:
+- **`wikipedia_search`** — encyclopedic facts, with the article link
+- **`youtube_search`** — videos and tutorials (title, channel, length, link)
+- **`image_search`** — real photographs from Wikimedia Commons with credit
+- **`generate_image`** — an AI-made picture from a text description (pollinations.ai, free, no key)
+- **`fetch_url`** — read a page so a source can be named
+- **`ask_other_ai`** — a second model's opinion through OpenRouter
 
-1. **Facts** — from the model plus `web_search`, with the source named.
-2. **Real photographs** — `image_search` pulls actual pictures from Wikimedia Commons
-   (`image_search` → REST search → imageinfo) and shows them as cards under the reply, each with
-   the photographer and the licence. No generated images, nothing invented.
-3. **A schematic you can take apart** — the **3D** button opens an interactive diagram of a car
-   in 17 named parts. Drag to rotate. Then say or type *"remove the suspension"*, *"take off the
-   wheels"*, *"show the engine"*, *"highlight the battery"*, *"rotate left"*, *"put it back
-   together"* — in the chat box, the viewer's own box, or out loud in voice mode. The model can
-   drive it too, through the `parts_command` tool.
-4. **Spoken** — every reply can be read aloud (TTS on by default), so you can ask by voice and
-   hear the answer while the pictures and the diagram are on screen.
-
-One honest limit: the schematic is **boxes with the right labels**, not a replica of a real Alto
-K10 and not a CAD model. It is labelled as a schematic in the panel for that reason. Real 3D
-geometry of a specific car is not something this can invent truthfully — if you want an accurate
-model later, the honest route is importing a licensed glTF file and letting `parts_command`
-toggle its named meshes.
+The 3D schematic was removed in v0.9.0.
 
 ### Connectors
 

@@ -58,7 +58,9 @@ class ToolBox:
             "fetch_url": self.fetch_url,
             "ask_other_ai": self.ask_other_ai,
             "image_search": self.image_search,
-            "parts_command": self.parts_command,
+            "wikipedia_search": self.wikipedia_search,
+            "youtube_search": self.youtube_search,
+            "generate_image": self.generate_image,
             "connectors_list": self.connectors_list,
             "files_search": self.files_search,
             "files_read": self.files_read,
@@ -454,11 +456,78 @@ class ToolBox:
         self.last_images = images
         return {"query": query, "source": "wikimedia commons", "images": images}
 
-    def parts_command(self, command: str) -> dict[str, Any]:
-        """Drive the schematic car: remove / show / highlight / rotate a part."""
-        from . import parts
+    # --- more sources ----------------------------------------------------
+    def wikipedia_search(self, query: str, limit: int = 3) -> dict[str, Any]:
+        """Search Wikipedia for a topic."""
+        limit = max(1, min(int(limit), 5))
+        resp = net.get(
+            "https://en.wikipedia.org/w/api.php",
+            params={"action": "query", "list": "search", "srsearch": query,
+                    "srlimit": limit, "format": "json"},
+            headers={"User-Agent": f"{config.APP_NAME}/{config.VERSION} (personal assistant)"},
+        )
+        resp.raise_for_status()
+        hits = ((resp.json() or {}).get("query") or {}).get("search") or []
+        results = []
+        for h in hits:
+            title = h.get("title", "")
+            results.append({
+                "title": title,
+                "snippet": re.sub(r"<[^>]+>", "", h.get("snippet", "")),
+                "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
+            })
+        return {"query": query, "source": "wikipedia", "results": results}
 
-        return parts.STATE.command(command)
+    def youtube_search(self, query: str, limit: int = 3) -> dict[str, Any]:
+        """Find YouTube videos for a topic."""
+        limit = max(1, min(int(limit), 5))
+        resp = net.get(
+            "https://www.youtube.com/results",
+            params={"search_query": query},
+            headers={"Accept-Language": "en"},
+        )
+        resp.raise_for_status()
+        found = re.search(r"var ytInitialData = (\{.*?\});</script>", resp.text, re.S)
+        if not found:
+            return {"query": query, "videos": [], "note": "youtube returned an unexpected page"}
+        data = json.loads(found.group(1))
+        videos: list[dict[str, Any]] = []
+
+        def walk(node: Any) -> None:
+            if isinstance(node, dict):
+                if "videoRenderer" in node and len(videos) < limit:
+                    v = node["videoRenderer"]
+                    title = "".join(r.get("text", "") for r in (v.get("title", {}).get("runs") or []))
+                    channel = "".join(r.get("text", "") for r in (v.get("ownerText", {}).get("runs") or []))
+                    videos.append({
+                        "title": title,
+                        "channel": channel,
+                        "length": (v.get("lengthText") or {}).get("simpleText", ""),
+                        "url": "https://www.youtube.com/watch?v=" + (v.get("videoId") or ""),
+                    })
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+
+        walk(data)
+        return {"query": query, "source": "youtube", "videos": videos}
+
+    def generate_image(self, prompt: str) -> dict[str, Any]:
+        """Create an AI-generated picture from a description and show it to the user."""
+        prompt = (prompt or "").strip()
+        if not prompt:
+            return {"error": "describe the picture you want"}
+        url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt)
+               + "?width=768&height=768&nologo=true")
+        self.last_images = [{
+            "title": prompt, "url": url, "page": url,
+            "credit": "AI-generated image (pollinations.ai)", "license": "",
+        }]
+        return {"prompt": prompt, "url": url,
+                "note": "AI-generated picture; it is shown to the user. Say you made it."}
+
 
     # --- connectors + self-knowledge -------------------------------------
     def connectors_list(self) -> dict[str, Any]:
@@ -614,11 +683,20 @@ SCHEMAS: list[dict[str, Any]] = [
         ["query"],
     ),
     _schema(
-        "parts_command",
-        "Control the interactive 3D schematic of a car: remove, show, highlight or rotate a "
-        "part (suspension, engine, battery, wheels, doors, bonnet, roof, lights, mirrors, "
-        "fuel tank, exhaust). Use it when the user says things like 'remove the suspension'.",
-        {"command": {"type": "string"}}, ["command"],
+        "wikipedia_search",
+        "Search Wikipedia for facts about a topic. Use it for encyclopedic questions.",
+        {"query": {"type": "string"}, "limit": {"type": "integer"}}, ["query"],
+    ),
+    _schema(
+        "youtube_search",
+        "Find YouTube videos on a topic. Use it when the user wants a video, tutorial or demo.",
+        {"query": {"type": "string"}, "limit": {"type": "integer"}}, ["query"],
+    ),
+    _schema(
+        "generate_image",
+        "Create an AI-generated picture from a text description and show it to the user. "
+        "Use it when the user asks you to draw, make or generate an image.",
+        {"prompt": {"type": "string"}}, ["prompt"],
     ),
     _schema(
         "capabilities",

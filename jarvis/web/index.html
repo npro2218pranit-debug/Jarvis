@@ -96,63 +96,15 @@
   .cols h4{margin:0 0 8px;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
   .cols ul{margin:0;padding-left:16px;padding-right:6px;max-height:176px;overflow-y:auto;font-size:13px}
   .cols li{margin-bottom:6px;color:#c9d6e8}
-  .cols .empty{color:#5b6a80;font-size:12px;font-style:italic;list-style:none;margin-left:-16px}
-  #three{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;
-         padding:7px 12px;border-radius:10px;font-size:12px;margin-left:12px}
-  #three:hover{color:var(--cyan);border-color:var(--cyan-dim)}
-  .scene{perspective:900px;height:330px;display:grid;place-items:center;margin:4px 0 12px;
-         background:radial-gradient(420px 200px at 50% 55%, #16283a 0%, transparent 70%);
-         border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;overflow:hidden}
-  .stage{position:relative;width:0;height:0;transform-style:preserve-3d;transition:transform .25s ease}
-  .part{position:absolute;left:0;top:0;border:1px solid rgba(0,0,0,.45);opacity:.96;
-        box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;transition:opacity .2s}
-  .part.gone{opacity:.06;outline:1px dashed #ff6b6b}
-  .part.hl{outline:2px solid var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.6)}
-  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:92px;overflow-y:auto}
-  .parts button{background:var(--panel-2);border:1px solid var(--line);color:#c9d6e8;
-                font:12px/1 inherit;padding:6px 9px;border-radius:8px;font-weight:400}
-  .parts button.gone{color:#5b6a80;text-decoration:line-through;border-color:#2a3444}
-  .parts button.hl{color:var(--cyan);border-color:var(--cyan-dim)}
-  .partform{display:flex;gap:8px;margin-top:10px;position:static;padding:0}
-  .partform input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
-                  border-radius:10px;padding:10px 12px;font:13px/1 inherit;min-width:0}
-  .partform button{background:var(--cyan);color:#04121a;border:none;border-radius:10px;
-                   padding:0 16px;font:600 13px/1 inherit}
-  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .cols .empty{color:#5b6a80;font-size:12px;font-style:italic;list-style:none;margin-left:-16px}  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .shots figure{margin:0;max-width:210px}
   .shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
   .shots figcaption{font:10px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:4px}
-  @media (max-width:560px){
-    .scene{height:250px}
-    .shots figure{max-width:150px}.cols{grid-template-columns:1fr}}
-  #three{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;
-         padding:7px 12px;border-radius:10px;font-size:12px;margin-left:12px}
-  #three:hover{color:var(--cyan);border-color:var(--cyan-dim)}
-  .scene{perspective:900px;height:330px;display:grid;place-items:center;margin:4px 0 12px;
-         background:radial-gradient(420px 200px at 50% 55%, #16283a 0%, transparent 70%);
-         border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;overflow:hidden}
-  .stage{position:relative;width:0;height:0;transform-style:preserve-3d;transition:transform .25s ease}
-  .part{position:absolute;left:0;top:0;border:1px solid rgba(0,0,0,.45);opacity:.96;
-        box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;transition:opacity .2s}
-  .part.gone{opacity:.06;outline:1px dashed #ff6b6b}
-  .part.hl{outline:2px solid var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.6)}
-  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:92px;overflow-y:auto}
-  .parts button{background:var(--panel-2);border:1px solid var(--line);color:#c9d6e8;
-                font:12px/1 inherit;padding:6px 9px;border-radius:8px;font-weight:400}
-  .parts button.gone{color:#5b6a80;text-decoration:line-through;border-color:#2a3444}
-  .parts button.hl{color:var(--cyan);border-color:var(--cyan-dim)}
-  .partform{display:flex;gap:8px;margin-top:10px;position:static;padding:0}
-  .partform input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
-                  border-radius:10px;padding:10px 12px;font:13px/1 inherit;min-width:0}
-  .partform button{background:var(--cyan);color:#04121a;border:none;border-radius:10px;
-                   padding:0 16px;font:600 13px/1 inherit}
-  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  @media (max-width:560px){    .shots figure{max-width:150px}.cols{grid-template-columns:1fr}}  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .shots figure{margin:0;max-width:210px}
   .shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
   .shots figcaption{font:10px/1.4 ui-monospace,monospace;color:#5b6a80;margin-top:4px}
-  @media (max-width:560px){
-    .scene{height:250px}
-    .shots figure{max-width:150px}
+  @media (max-width:560px){    .shots figure{max-width:150px}
     .msg{max-width:92%}
     header{padding:14px 16px}
     .meta{font-size:10px}
@@ -171,7 +123,6 @@
   <div class="orb"></div>
   <div class="brand">J A R V I S</div>
   <span class="chip" id="mood">calm</span>
-  <button id="three" type="button" title="Interactive 3D schematic">3D</button>
   <button id="cap" type="button" title="What Jarvis can do">?</button>
   <button id="mem" type="button" title="What Jarvis remembers about you">Memory</button>
   <div class="meta" id="meta">connecting…</div>
@@ -192,19 +143,7 @@
   </div>
 </section>
 
-<section class="panel" id="viewer" hidden>
-  <div class="panel-head">
-    <strong>SCHEMATIC</strong>
-    <span class="dim" id="viewerNote">drag to rotate · say "remove the suspension"</span>
-    <button class="ghost" id="viewerClose" type="button">Close</button>
-  </div>
-  <div class="scene" id="scene"><div class="stage" id="stage"></div></div>
-  <div class="parts" id="partList"></div>
-  <form class="partform" id="partForm">
-    <input id="partInput" placeholder='try: remove the suspension · show the engine · rotate left' />
-    <button type="submit">Apply</button>
-  </form>
-</section>
+
 
 <main>
   <div id="log">
@@ -222,7 +161,7 @@
   </form>
 </main>
 
-<footer>JARVIS <span id="stamp">v0.8.2</span> · built 2026-12-30 22:50 IST</footer>
+<footer>JARVIS <span id="stamp">v0.9.0</span> · built 2026-12-31 00:30 IST</footer>
 
 <script>
 (function () {
@@ -305,63 +244,6 @@
   const OPENED_AS_FILE = location.protocol === 'file:';
   const SERVER_URL = 'http://127.0.0.1:8000';
 
-  const viewer = document.getElementById('viewer');
-  const stage = document.getElementById('stage');
-  let carState = null;
-  let dragging = false, lastX = 0, lastY = 0;
-
-  function renderCar(state) {
-    carState = state;
-    const rot = state.rotation || { x: -18, y: 26 };
-    stage.style.transform = 'rotateX(' + rot.x + 'deg) rotateY(' + rot.y + 'deg)';
-    stage.innerHTML = '';
-    (state.parts || []).forEach(function (p) {
-      const el = document.createElement('div');
-      el.className = 'part' + (p.removed ? ' gone' : '') + (p.highlighted ? ' hl' : '');
-      el.style.width = p.w + 'px';
-      el.style.height = p.h + 'px';
-      el.style.background = p.colour;
-      el.style.borderRadius = p.name.indexOf('wheel') === 0 ? '50%' : '4px';
-      el.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,' + p.z + 'px) translate(-50%,-50%)';
-      el.title = p.label;
-      stage.appendChild(el);
-    });
-    const list = document.getElementById('partList');
-    list.innerHTML = '';
-    (state.parts || []).forEach(function (p) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p.label;
-      b.className = (p.removed ? 'gone ' : '') + (p.highlighted ? 'hl' : '');
-      b.addEventListener('click', function () { sendPartCommand('highlight the ' + p.label.toLowerCase()); });
-      list.appendChild(b);
-    });
-  }
-
-  async function loadCar() {
-    try {
-      const r = await fetch('/api/parts');
-      renderCar(await r.json());
-    } catch (e) { /* viewer stays empty */ }
-  }
-
-  async function sendPartCommand(text) {
-    viewer.hidden = false;
-    try {
-      const r = await fetch('/api/parts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: text })
-      });
-      const state = await r.json();
-      renderCar(state);
-      add('you', text);
-      add('jarvis', state.message || state.error || 'done');
-      if (state.images && state.images.length) renderImages(state.images);
-    } catch (e) {
-      add('err', 'Viewer offline: ' + e.message);
-    }
-  }
 
   function renderImages(images) {
     if (!images || !images.length) return;
@@ -493,37 +375,7 @@
     }
   }
 
-  document.getElementById('three').addEventListener('click', function () {
-    if (viewer.hidden) { viewer.hidden = false; loadCar(); }
-    else viewer.hidden = true;
-  });
-  document.getElementById('viewerClose').addEventListener('click', function () {
-    viewer.hidden = true;
-  });
-  document.getElementById('partForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    const box = document.getElementById('partInput');
-    const text = box.value.trim();
-    if (!text) return;
-    box.value = '';
-    sendPartCommand(text);
-  });
 
-  document.getElementById('scene').addEventListener('pointerdown', function (ev) {
-    dragging = true; lastX = ev.clientX; lastY = ev.clientY;
-    ev.currentTarget.setPointerCapture(ev.pointerId);
-  });
-  document.getElementById('scene').addEventListener('pointermove', function (ev) {
-    if (!dragging || !carState) return;
-    const rot = carState.rotation || { x: -18, y: 26 };
-    rot.y += (ev.clientX - lastX) * 0.4;
-    rot.x -= (ev.clientY - lastY) * 0.4;
-    lastX = ev.clientX; lastY = ev.clientY;
-    carState.rotation = rot;
-    stage.style.transform = 'rotateX(' + rot.x + 'deg) rotateY(' + rot.y + 'deg)';
-  });
-  document.getElementById('scene').addEventListener('pointerup', function () { dragging = false; });
-  document.getElementById('scene').addEventListener('pointercancel', function () { dragging = false; });
 
   document.getElementById('cap').addEventListener('click', function () {
     if (!panel.hidden && document.getElementById('leftTitle').textContent === 'What I can do') {
@@ -567,7 +419,7 @@
       const r = await fetch('/api/health');
       const h = await r.json();
       meta.innerHTML = 'provider <b>' + h.provider + '</b><br>model <b>' + (h.model || '—') + '</b>';
-      document.getElementById('stamp').textContent = h.version || 'v0.8.2';
+      document.getElementById('stamp').textContent = h.version || 'v0.9.0';
       if (!h.configured) {
         showBanner('Not configured: ' + (h.config_error || 'add your API key to .env') +
                    ' — chat will fail until then.');

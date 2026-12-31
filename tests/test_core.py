@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from jarvis import cache, feelings, llm, parts  # noqa: E402
+from jarvis import cache, feelings, llm  # noqa: E402
 from jarvis.memory import Memory  # noqa: E402
 from jarvis.tools import ToolBox  # noqa: E402
 from jarvis.voice_agent import run, strip_wake_word  # noqa: E402
@@ -218,47 +218,6 @@ def test_capabilities() -> None:
     check("capabilities reports power state", "power_actions_enabled" in cap)
 
 
-def test_parts() -> None:
-    car = parts.Car()
-    check("a new schematic starts empty", car.state()["count"] == 0)
-
-    r = car.command("make a car")
-    check("'make a car' builds the base model", r["count"] == 17, str(r["count"]))
-    check("the build reports what it made", "Built a car" in r["message"])
-
-    r = car.command("make a sports car")
-    names = [p["name"] for p in car.state()["parts"]]
-    check("a sports car adds a spoiler and turbo", "spoiler" in names and "turbo" in names, str(names))
-
-    before = next(p for p in car.state()["parts"] if p["name"] == "engine")["w"]
-    r = car.command("add a heavy engine")
-    after = next(p for p in car.state()["parts"] if p["name"] == "engine")["w"]
-    check("'heavy engine' upgrades the engine in place", after > before and r["count"] == 19, f"{before}->{after}")
-
-    r = car.command("add big wheels")
-    wheel = next(p for p in car.state()["parts"] if p["name"] == "wheel_fl")
-    check("'big wheels' scales the wheels", wheel["w"] > 46, str(wheel["w"]))
-
-    r = car.command("paint it red")
-    body = next(p for p in car.state()["parts"] if p["name"] == "body")
-    check("'paint it red' colours the body", body["colour"].lower() == "#c0392b", body["colour"])
-
-    r = car.command("remove the suspension")
-    check("remove takes a part out",
-          all(p["name"] != "suspension" for p in car.state()["parts"]))
-
-    r = car.command("rotate left")
-    check("rotate changes the angle", r["rotation"]["y"] != 26, str(r["rotation"]))
-
-    r = car.command("clear")
-    check("clear empties the model", r["count"] == 0)
-
-    check("unknown part is refused politely", "error" in car.command("add a warp drive"))
-    check("nonsense command is refused", "error" in car.command("make me a sandwich"))
-    check("every part has geometry",
-          all(k in parts.TEMPLATES["body"] for k in ("label", "x", "y", "z", "w", "h", "d", "colour")))
-
-
 def test_image_search_shape() -> None:
     from unittest import mock
 
@@ -292,7 +251,7 @@ def test_routes() -> None:
 
     paths = {getattr(r, "path", "") for r in server.app.routes}
     for path in ("/api/chat", "/api/voice", "/api/history", "/api/memory", "/api/stats",
-                 "/api/parts", "/api/capabilities", "/api/health"):
+                 "/api/capabilities", "/api/health"):
         check(f"route {path} is registered", path in paths)
 
 
@@ -307,7 +266,6 @@ def main() -> int:
     test_fetch_guard()
     test_connectors()
     test_capabilities()
-    test_parts()
     test_image_search_shape()
     test_routes()
     print()
